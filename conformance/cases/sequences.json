@@ -1,0 +1,110 @@
+{
+  "group": "sequences",
+  "description": "Multi-call sequences on a single Gravatar instance documenting PHP's sticky fallback singleton bug and exists() + forceDefault bug.",
+  "cases": [
+    {
+      "id": "seq-fallback-leaks-to-next-get",
+      "description": "Calling fallback('retro')->get() leaks d=retro onto subsequent get() calls on the same PHP instance.",
+      "steps": [
+        {
+          "op": "fallback_get",
+          "email": "a@example.com",
+          "fallback": "retro"
+        },
+        {
+          "op": "get",
+          "email": "b@example.com"
+        }
+      ]
+    },
+    {
+      "id": "seq-invalid-fallback-resets-sticky",
+      "description": "Calling fallback() with an invalid value resets PHP's sticky fallback to false so the next call reloads config.",
+      "steps": [
+        {
+          "op": "fallback_get",
+          "email": "a@example.com",
+          "fallback": "retro"
+        },
+        {
+          "op": "fallback_get",
+          "email": "a@example.com",
+          "fallback": "not-valid"
+        },
+        {
+          "op": "get",
+          "email": "b@example.com"
+        }
+      ]
+    },
+    {
+      "id": "seq-get-then-exists-breaks-404",
+      "description": "In PHP, get() latches fallback='mp', so a later exists() sends d=mp instead of d=404.",
+      "steps": [
+        {
+          "op": "get",
+          "email": "a@example.com"
+        },
+        {
+          "op": "exists",
+          "email": "b@example.com",
+          "headers": ["HTTP/1.1 200 OK"]
+        },
+        {
+          "op": "get",
+          "email": "c@example.com"
+        }
+      ]
+    },
+    {
+      "id": "seq-exists-then-get-leaks-404",
+      "description": "In PHP, exists() latches fallback=404, so a later get() emits d=404 instead of config default mp.",
+      "steps": [
+        {
+          "op": "exists",
+          "email": "a@example.com",
+          "headers": ["HTTP/1.1 404 Not Found"]
+        },
+        {
+          "op": "get",
+          "email": "b@example.com"
+        }
+      ]
+    },
+    {
+      "id": "seq-null-fallback-cached-suppresses-exists-404",
+      "description": "In PHP, caching fallback=null from an earlier call suppresses d=404 on a subsequent exists() call.",
+      "steps": [
+        {
+          "op": "get",
+          "email": "a@example.com",
+          "inline": {
+            "fallback": null
+          }
+        },
+        {
+          "op": "exists",
+          "email": "b@example.com",
+          "headers": ["HTTP/1.1 200 OK"]
+        }
+      ]
+    },
+    {
+      "id": "seq-get-then-inline-fallback-ignored",
+      "description": "In PHP, an inline fallback override after an earlier get() is ignored because fallback is already latched.",
+      "steps": [
+        {
+          "op": "get",
+          "email": "a@example.com"
+        },
+        {
+          "op": "get",
+          "email": "a@example.com",
+          "inline": {
+            "fallback": "identicon"
+          }
+        }
+      ]
+    }
+  ]
+}

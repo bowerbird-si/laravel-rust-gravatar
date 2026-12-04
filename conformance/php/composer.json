@@ -1,13 +1,23 @@
 {
     "name": "bowerbird-si/laravel-rust-gravatar-conformance",
-    "description": "The PHP oracle for laravel-rust-gravatar's conformance fixtures.",
+    "description": "The PHP oracle for laravel-rust-gravatar's conformance fixtures: runs the cases through creativeorange/gravatar itself.",
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": "^8.4",
-        "creativeorange/gravatar": "v1.0.26"
+        "php": "^8.5",
+        "creativeorange/gravatar": "1.0.26",
+        "laravel/framework": "13.45.0"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "platform-check": false
+    },
+    "autoload": {
+        "psr-4": {
+            "Conformance\\": "src/"
+        },
+        "files": [
+            "src/get_headers.php"
+        ]
     }
 }

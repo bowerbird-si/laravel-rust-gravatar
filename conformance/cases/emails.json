@@ -1,0 +1,1518 @@
+{
+  "group": "emails",
+  "description": "Email validation corpus tested against Laravel 13 required|email (254-byte cap, CR/LF check, egulias RFCValidation).",
+  "cases": [
+    {
+      "id": "email-valid-simple",
+      "description": "Standard lowercase ASCII email.",
+      "op": "get",
+      "email": "user@example.com"
+    },
+    {
+      "id": "email-valid-uppercase",
+      "description": "Uppercase ASCII email validates; the hash uses the lowercased form.",
+      "op": "get",
+      "email": "USER@EXAMPLE.COM"
+    },
+    {
+      "id": "email-valid-mixed-case",
+      "description": "Mixed case ASCII email validates.",
+      "op": "get",
+      "email": "User.Name@Example.COM"
+    },
+    {
+      "id": "email-valid-plus-tag",
+      "description": "Plus subaddressing is valid.",
+      "op": "get",
+      "email": "user+tag@example.com"
+    },
+    {
+      "id": "email-valid-dotted-local",
+      "description": "Dots inside the local part are valid.",
+      "op": "get",
+      "email": "first.last@example.com"
+    },
+    {
+      "id": "email-valid-many-dots",
+      "description": "Many single dots in the local part are valid.",
+      "op": "get",
+      "email": "a.b.c.d.e@example.com"
+    },
+    {
+      "id": "email-valid-underscore-local",
+      "description": "Underscore is allowed in the local part.",
+      "op": "get",
+      "email": "user_name@example.com"
+    },
+    {
+      "id": "email-valid-hyphen-local",
+      "description": "Hyphen is allowed in the local part.",
+      "op": "get",
+      "email": "user-name@example.com"
+    },
+    {
+      "id": "email-valid-numeric-local",
+      "description": "Numeric local part is valid.",
+      "op": "get",
+      "email": "12345@example.com"
+    },
+    {
+      "id": "email-valid-numeric-domain",
+      "description": "All-numeric domain labels are valid.",
+      "op": "get",
+      "email": "user@123.com"
+    },
+    {
+      "id": "email-valid-numeric-domain-only",
+      "description": "A single numeric label as domain is valid.",
+      "op": "get",
+      "email": "user@123"
+    },
+    {
+      "id": "email-valid-single-label-domain",
+      "description": "Single-label domain such as localhost is valid.",
+      "op": "get",
+      "email": "user@localhost"
+    },
+    {
+      "id": "email-valid-two-label-short",
+      "description": "Two-character domain is valid.",
+      "op": "get",
+      "email": "user@b.c"
+    },
+    {
+      "id": "email-valid-long-tld",
+      "description": "Long TLD such as .museum is valid.",
+      "op": "get",
+      "email": "user@example.museum"
+    },
+    {
+      "id": "email-valid-country-tld",
+      "description": "Country-code TLD is valid.",
+      "op": "get",
+      "email": "user@example.co.uk"
+    },
+    {
+      "id": "email-valid-deep-subdomain",
+      "description": "Deep subdomain chain is valid.",
+      "op": "get",
+      "email": "user@mail.sub.example.co.uk"
+    },
+    {
+      "id": "email-valid-rfc-atext-all",
+      "description": "Every RFC 5322 atext character in the local part is valid.",
+      "op": "get",
+      "email": "a!#$%&'*+-/=?^_`{|}~@example.com"
+    },
+    {
+      "id": "email-valid-apostrophe-local",
+      "description": "Unquoted apostrophe is atext and valid.",
+      "op": "get",
+      "email": "a'@example.com"
+    },
+    {
+      "id": "email-valid-single-char",
+      "description": "One-character local and domain.",
+      "op": "get",
+      "email": "a@b"
+    },
+    {
+      "id": "email-valid-hyphenated-domain",
+      "description": "Hyphen inside a domain label is valid.",
+      "op": "get",
+      "email": "user@my-site.example"
+    },
+    {
+      "id": "email-valid-trailing-hyphen-digit",
+      "description": "Label ending with hyphen then digit is valid.",
+      "op": "get",
+      "email": "a@b.c-1"
+    },
+    {
+      "id": "email-valid-braces-local",
+      "description": "Curly braces are atext.",
+      "op": "get",
+      "email": "a{1}@b.c"
+    },
+    {
+      "id": "email-valid-slash-local",
+      "description": "Slash is atext.",
+      "op": "get",
+      "email": "a/b@c.d"
+    },
+    {
+      "id": "email-valid-equals-local",
+      "description": "Equals is atext.",
+      "op": "get",
+      "email": "user=name@example.com"
+    },
+    {
+      "id": "email-valid-tilde-local",
+      "description": "Tilde is atext.",
+      "op": "get",
+      "email": "user~name@example.com"
+    },
+    {
+      "id": "email-valid-question-local",
+      "description": "Question mark is atext in the local part.",
+      "op": "get",
+      "email": "a?@b.c"
+    },
+    {
+      "id": "email-valid-percent-local",
+      "description": "Percent sign is atext.",
+      "op": "get",
+      "email": "a%@b.c"
+    },
+    {
+      "id": "email-valid-ampersand-local",
+      "description": "Ampersand is atext.",
+      "op": "get",
+      "email": "a&@b.c"
+    },
+    {
+      "id": "email-valid-hash-local",
+      "description": "Hash is atext.",
+      "op": "get",
+      "email": "a#@b.c"
+    },
+    {
+      "id": "email-valid-dollar-local",
+      "description": "Dollar is atext.",
+      "op": "get",
+      "email": "a$@b.c"
+    },
+    {
+      "id": "email-valid-bang-local",
+      "description": "Exclamation mark is atext.",
+      "op": "get",
+      "email": "a!@b.c"
+    },
+    {
+      "id": "email-valid-caret-local",
+      "description": "Caret is atext.",
+      "op": "get",
+      "email": "a^@b.c"
+    },
+    {
+      "id": "email-valid-backtick-local",
+      "description": "Backtick is atext.",
+      "op": "get",
+      "email": "a`@b.c"
+    },
+    {
+      "id": "email-valid-pipe-local",
+      "description": "Pipe is atext.",
+      "op": "get",
+      "email": "a|@b.c"
+    },
+    {
+      "id": "email-valid-quoted-simple",
+      "description": "Quoted local part is valid.",
+      "op": "get",
+      "email": "\"a\"@example.com"
+    },
+    {
+      "id": "email-php-accepts-empty-quoted-local",
+      "description": "An empty quoted local part: valid for Egulias, rejected by Laravel for Rust.",
+      "op": "get",
+      "email": "\"\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-space",
+      "description": "Quoted local part containing a space is valid.",
+      "op": "get",
+      "email": "\"john doe\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-at",
+      "description": "Quoted local part containing an @ sign is valid.",
+      "op": "get",
+      "email": "\"a@b\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-only-at",
+      "description": "Quoted local part that is just an @ sign is valid.",
+      "op": "get",
+      "email": "\"@\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-two-ats",
+      "description": "Quoted local part containing two @ signs is valid.",
+      "op": "get",
+      "email": "\"@@\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-escaped-quote",
+      "description": "Quoted local part with an escaped double quote is valid.",
+      "op": "get",
+      "email": "\"a\\\"b\"@example.com"
+    },
+    {
+      "id": "email-php-rejects-quoted-escaped-backslash",
+      "description": "A quoted local part ending in an escaped backslash: Egulias rejects it, RFC 5322 allows it.",
+      "op": "get",
+      "email": "\"a\\\\\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-leading-escaped-backslash",
+      "description": "Quoted local part starting with an escaped backslash is valid.",
+      "op": "get",
+      "email": "\"\\\\a\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-dot",
+      "description": "Quoted local part containing a dot is valid.",
+      "op": "get",
+      "email": "\"a.b\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-consecutive-dots",
+      "description": "Quoted local part containing consecutive dots is valid.",
+      "op": "get",
+      "email": "\"a..b\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-parentheses",
+      "description": "Quoted local part containing parentheses is valid.",
+      "op": "get",
+      "email": "\"a(b)\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-comma",
+      "description": "Quoted local part containing a comma is valid.",
+      "op": "get",
+      "email": "\"a,b\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-colon",
+      "description": "Quoted local part containing a colon is valid.",
+      "op": "get",
+      "email": "\"a:b\"@example.com"
+    },
+    {
+      "id": "email-valid-quoted-angle",
+      "description": "Quoted local part containing angle brackets is valid.",
+      "op": "get",
+      "email": "\"a<b>\"@example.com"
+    },
+    {
+      "id": "email-invalid-unterminated-quote",
+      "description": "Unterminated quoted local part is invalid.",
+      "op": "get",
+      "email": "\"a@example.com"
+    },
+    {
+      "id": "email-invalid-stray-double-quote",
+      "description": "Unquoted double quote in the local part is invalid.",
+      "op": "get",
+      "email": "a\"@example.com"
+    },
+    {
+      "id": "email-invalid-stray-escaped-quote",
+      "description": "An escaped quote outside a quoted string is invalid.",
+      "op": "get",
+      "email": "a\\\"@example.com"
+    },
+    {
+      "id": "email-invalid-quoted-in-domain",
+      "description": "A quoted string in the domain is invalid.",
+      "op": "get",
+      "email": "a@\"b\".c"
+    },
+    {
+      "id": "email-valid-single-quoted-local",
+      "description": "Single quotes are literal atext, so a single-quoted local part is valid.",
+      "op": "get",
+      "email": "'a'@example.com"
+    },
+    {
+      "id": "email-valid-unicode-local-uml",
+      "description": "Non-ASCII Latin letter in the local part is valid.",
+      "op": "get",
+      "email": "jörg@example.com"
+    },
+    {
+      "id": "email-valid-unicode-local-cjk",
+      "description": "CJK local part is valid.",
+      "op": "get",
+      "email": "日本語@example.com"
+    },
+    {
+      "id": "email-valid-unicode-local-uppercase",
+      "description": "Non-ASCII uppercase stays as-is for hashing because strtolower is ASCII-only.",
+      "op": "get",
+      "email": "JÖRG@EXAMPLE.COM"
+    },
+    {
+      "id": "email-valid-unicode-local-and-domain-uppercase",
+      "description": "Non-ASCII uppercase in both parts is left unchanged for hashing.",
+      "op": "get",
+      "email": "Jörg@Örwell.example"
+    },
+    {
+      "id": "email-valid-unicode-domain",
+      "description": "Unicode IDN domain is valid.",
+      "op": "get",
+      "email": "user@例え.テスト"
+    },
+    {
+      "id": "email-valid-unicode-domain-german",
+      "description": "Unicode domain with umlaut is valid.",
+      "op": "get",
+      "email": "a@bücher.example"
+    },
+    {
+      "id": "email-valid-unicode-domain-greek",
+      "description": "Greek IDN domain is valid.",
+      "op": "get",
+      "email": "a@παράδειγμα.δοκιμή"
+    },
+    {
+      "id": "email-valid-unicode-domain-cyrillic",
+      "description": "Cyrillic IDN domain is valid.",
+      "op": "get",
+      "email": "а@пример.рф"
+    },
+    {
+      "id": "email-valid-unicode-domain-chinese",
+      "description": "Chinese IDN domain is valid.",
+      "op": "get",
+      "email": "a@中国.中国"
+    },
+    {
+      "id": "email-valid-punycode-domain",
+      "description": "Punycode IDN domain is valid.",
+      "op": "get",
+      "email": "user@xn--bcher-kva.example"
+    },
+    {
+      "id": "email-valid-punycode-domain-japanese",
+      "description": "Punycode form of a Japanese IDN is valid.",
+      "op": "get",
+      "email": "a@xn--r8jz45g.xn--zckzah"
+    },
+    {
+      "id": "email-valid-punycode-domain-uppercase",
+      "description": "Uppercase punycode label is valid.",
+      "op": "get",
+      "email": "a@XN--BCHER-KVA.EXAMPLE"
+    },
+    {
+      "id": "email-valid-unicode-domain-mixed",
+      "description": "Mixed ASCII and Unicode domain labels.",
+      "op": "get",
+      "email": "a@例え.example.com"
+    },
+    {
+      "id": "email-valid-unicode-combining-mark",
+      "description": "Decomposed e + combining acute in the local part is valid (no NFC normalization).",
+      "op": "get",
+      "email": "é@example.com"
+    },
+    {
+      "id": "email-valid-unicode-precomposed",
+      "description": "Precomposed é in the local part is valid; its hash differs from the decomposed form.",
+      "op": "get",
+      "email": "é@example.com"
+    },
+    {
+      "id": "email-valid-unicode-dotted-capital-i",
+      "description": "Dotted capital I (U+0130) is valid in the local part.",
+      "op": "get",
+      "email": "İ@example.com"
+    },
+    {
+      "id": "email-valid-unicode-dotless-i",
+      "description": "Dotless i (U+0131) is valid in the local part.",
+      "op": "get",
+      "email": "ı@example.com"
+    },
+    {
+      "id": "email-valid-unicode-sharp-s",
+      "description": "Sharp s is valid in the local part.",
+      "op": "get",
+      "email": "Straße@example.com"
+    },
+    {
+      "id": "email-valid-unicode-ss",
+      "description": "Single sharp s as local part.",
+      "op": "get",
+      "email": "ß@example.com"
+    },
+    {
+      "id": "email-valid-unicode-ligature",
+      "description": "Ligature ﬁ as local part is valid.",
+      "op": "get",
+      "email": "ﬁ@example.com"
+    },
+    {
+      "id": "email-valid-unicode-circled-digit",
+      "description": "Circled digit one as local part is valid.",
+      "op": "get",
+      "email": "①@example.com"
+    },
+    {
+      "id": "email-valid-unicode-roman-numeral-domain",
+      "description": "Roman numeral label in the domain.",
+      "op": "get",
+      "email": "a@Ⅻ.example"
+    },
+    {
+      "id": "email-valid-unicode-micro-sign",
+      "description": "Micro sign as local part is valid.",
+      "op": "get",
+      "email": "µ@example.com"
+    },
+    {
+      "id": "email-valid-unicode-greek-domain-punycodeless",
+      "description": "Greek letters as a domain label are valid.",
+      "op": "get",
+      "email": "a@ü.com"
+    },
+    {
+      "id": "email-valid-unicode-domain-with-umlaut-path",
+      "description": "Domain label containing an umlaut is valid.",
+      "op": "get",
+      "email": "a@exämple.com"
+    },
+    {
+      "id": "email-php-rejects-emoji-local",
+      "description": "Emoji (astral-plane code point) in the local part is rejected by Egulias.",
+      "op": "get",
+      "email": "😀@example.com"
+    },
+    {
+      "id": "email-php-rejects-emoji-domain",
+      "description": "Emoji IDN domain is rejected by Egulias.",
+      "op": "get",
+      "email": "a@😀.com"
+    },
+    {
+      "id": "email-php-accepts-nbsp-local",
+      "description": "No-break space (U+00A0) in the local part: accepted by Egulias, rejected as whitespace by Laravel for Rust.",
+      "op": "get",
+      "email": "a @b.c"
+    },
+    {
+      "id": "email-php-accepts-nbsp-trailing",
+      "description": "A trailing no-break space (U+00A0): accepted by Egulias, rejected by Laravel for Rust.",
+      "op": "get",
+      "email": "a@b.c "
+    },
+    {
+      "id": "email-php-accepts-ideographic-space-local",
+      "description": "Ideographic space (U+3000) in the local part: accepted by Egulias, rejected by Laravel for Rust.",
+      "op": "get",
+      "email": "a　@b.c"
+    },
+    {
+      "id": "email-php-accepts-line-separator-local",
+      "description": "Line separator (U+2028): accepted by Egulias, rejected as whitespace by Laravel for Rust.",
+      "op": "get",
+      "email": "a @b.c"
+    },
+    {
+      "id": "email-php-accepts-paragraph-separator-local",
+      "description": "Paragraph separator (U+2029): accepted by Egulias, rejected as whitespace by Laravel for Rust.",
+      "op": "get",
+      "email": "a @b.c"
+    },
+    {
+      "id": "email-invalid-bidi-override-wrapped",
+      "description": "Bidi override characters around the address are rejected.",
+      "op": "get",
+      "email": "‮a@b.c‬"
+    },
+    {
+      "id": "email-php-rejects-zwsp-local",
+      "description": "Zero-width space (U+200B) in the local part: rejected by Egulias, accepted as a letter by Laravel for Rust.",
+      "op": "get",
+      "email": "a​@b.c"
+    },
+    {
+      "id": "email-php-rejects-zwnj-local",
+      "description": "Zero-width non-joiner in the local part: rejected by Egulias, accepted by Laravel for Rust.",
+      "op": "get",
+      "email": "a‌@b.c"
+    },
+    {
+      "id": "email-php-rejects-zwj-local",
+      "description": "Zero-width joiner in the local part: rejected by Egulias, accepted by Laravel for Rust.",
+      "op": "get",
+      "email": "a‍@b.c"
+    },
+    {
+      "id": "email-php-rejects-bom-trailing",
+      "description": "Byte-order mark (U+FEFF) after the address: rejected by Egulias, accepted by Laravel for Rust.",
+      "op": "get",
+      "email": "a@b.c﻿"
+    },
+    {
+      "id": "email-php-rejects-bom-local",
+      "description": "Byte-order mark (U+FEFF) in the local part: rejected by Egulias, accepted by Laravel for Rust.",
+      "op": "get",
+      "email": "a﻿@b.c"
+    },
+    {
+      "id": "email-php-rejects-bom-leading",
+      "description": "Byte-order mark before the local part: rejected by Egulias, accepted by Laravel for Rust.",
+      "op": "get",
+      "email": "﻿a@b.c"
+    },
+    {
+      "id": "email-invalid-c1-control-local",
+      "description": "C1 control character (U+0085) in the local part is invalid.",
+      "op": "get",
+      "email": "a@b.c"
+    },
+    {
+      "id": "email-php-accepts-nbsp-in-domain",
+      "description": "A no-break space inside a domain label: accepted by Egulias, rejected by Laravel for Rust.",
+      "op": "get",
+      "email": "a@b .com"
+    },
+    {
+      "id": "email-invalid-utf8-local",
+      "description": "Invalid UTF-8 byte in the local part.",
+      "op": "get",
+      "email_hex": "61ff406578616d706c652e636f6d"
+    },
+    {
+      "id": "email-invalid-utf8-domain",
+      "description": "Invalid UTF-8 byte in the domain.",
+      "op": "get",
+      "email_hex": "614062ff"
+    },
+    {
+      "id": "email-invalid-utf8-truncated",
+      "description": "Truncated multibyte sequence in the domain.",
+      "op": "get",
+      "email_hex": "614062c3"
+    },
+    {
+      "id": "email-invalid-utf8-surrogate",
+      "description": "UTF-8 encoded surrogate half in the local part.",
+      "op": "get",
+      "email_hex": "61eda08040622e63"
+    },
+    {
+      "id": "email-invalid-utf8-trailing",
+      "description": "Invalid UTF-8 byte after the address.",
+      "op": "get",
+      "email_hex": "6140622e63ff"
+    },
+    {
+      "id": "email-invalid-empty",
+      "description": "Empty string is invalid.",
+      "op": "get",
+      "email": ""
+    },
+    {
+      "id": "email-invalid-whitespace-only",
+      "description": "Whitespace-only string is invalid.",
+      "op": "get",
+      "email": "   "
+    },
+    {
+      "id": "email-invalid-tab-only",
+      "description": "Tab-only string is invalid.",
+      "op": "get",
+      "email": "\t"
+    },
+    {
+      "id": "email-invalid-leading-space",
+      "description": "Leading space fails validation: PHP validates before trimming.",
+      "op": "get",
+      "email": " user@example.com"
+    },
+    {
+      "id": "email-invalid-trailing-space",
+      "description": "Trailing space fails validation: PHP validates before trimming.",
+      "op": "get",
+      "email": "user@example.com "
+    },
+    {
+      "id": "email-invalid-leading-tab",
+      "description": "Leading tab fails validation.",
+      "op": "get",
+      "email": "\tuser@example.com"
+    },
+    {
+      "id": "email-invalid-trailing-tab",
+      "description": "Trailing tab fails validation.",
+      "op": "get",
+      "email": "user@example.com\t"
+    },
+    {
+      "id": "email-invalid-padded-both",
+      "description": "Both leading and trailing whitespace fail validation.",
+      "op": "get",
+      "email": "  Someone@Example.COM \t"
+    },
+    {
+      "id": "email-invalid-space-in-local",
+      "description": "Unquoted space inside the local part is invalid.",
+      "op": "get",
+      "email": "a b@example.com"
+    },
+    {
+      "id": "email-invalid-space-in-domain",
+      "description": "Space inside the domain is invalid.",
+      "op": "get",
+      "email": "a@exa mple.com"
+    },
+    {
+      "id": "email-php-accepts-fws-space-before-at",
+      "description": "A space before the @ sign: folding whitespace for Egulias, rejected by Laravel for Rust.",
+      "op": "get",
+      "email": "a @example.com"
+    },
+    {
+      "id": "email-invalid-space-after-at",
+      "description": "Space after the @ sign is invalid.",
+      "op": "get",
+      "email": "a@ example.com"
+    },
+    {
+      "id": "email-invalid-crlf",
+      "description": "Trailing CRLF is rejected before Egulias runs.",
+      "op": "get",
+      "email": "user@example.com\r\n"
+    },
+    {
+      "id": "email-invalid-lf",
+      "description": "Trailing LF is rejected.",
+      "op": "get",
+      "email": "user@example.com\n"
+    },
+    {
+      "id": "email-invalid-cr",
+      "description": "Trailing CR is rejected.",
+      "op": "get",
+      "email": "user@example.com\r"
+    },
+    {
+      "id": "email-invalid-embedded-crlf",
+      "description": "Embedded CRLF in the local part is rejected.",
+      "op": "get",
+      "email": "a\r\n@example.com"
+    },
+    {
+      "id": "email-invalid-vt-local",
+      "description": "Vertical tab in the local part is invalid.",
+      "op": "get",
+      "email": "a\u000b@example.com"
+    },
+    {
+      "id": "email-invalid-vt-trailing",
+      "description": "Trailing vertical tab is invalid.",
+      "op": "get",
+      "email": "a@b.c\u000b"
+    },
+    {
+      "id": "email-invalid-tab-trailing",
+      "description": "Trailing tab is invalid.",
+      "op": "get",
+      "email": "a@b.c\t"
+    },
+    {
+      "id": "email-invalid-nul-trailing",
+      "description": "NUL byte after the address is invalid.",
+      "op": "get",
+      "email": "a@example.com\u0000"
+    },
+    {
+      "id": "email-php-accepts-nul-in-local",
+      "description": "Egulias RFCValidation accepts an embedded NUL byte in the local part.",
+      "op": "get",
+      "email": "a\u0000@example.com"
+    },
+    {
+      "id": "email-invalid-soh-local",
+      "description": "ASCII control character SOH in the local part is invalid.",
+      "op": "get",
+      "email": "a\u0001@example.com"
+    },
+    {
+      "id": "email-invalid-del-domain",
+      "description": "DEL (0x7f) in the domain is invalid.",
+      "op": "get",
+      "email": "a@example.com"
+    },
+    {
+      "id": "email-invalid-del-trailing",
+      "description": "DEL (0x7f) after the address is invalid.",
+      "op": "get",
+      "email": "a@example.com"
+    },
+    {
+      "id": "email-invalid-missing-at",
+      "description": "Plain string without @ is invalid.",
+      "op": "get",
+      "email": "plainaddress"
+    },
+    {
+      "id": "email-invalid-missing-domain",
+      "description": "Missing domain after @ is invalid.",
+      "op": "get",
+      "email": "user@"
+    },
+    {
+      "id": "email-invalid-missing-local",
+      "description": "Missing local part before @ is invalid.",
+      "op": "get",
+      "email": "@example.com"
+    },
+    {
+      "id": "email-invalid-only-at",
+      "description": "A lone @ is invalid.",
+      "op": "get",
+      "email": "@"
+    },
+    {
+      "id": "email-invalid-only-dot",
+      "description": "A lone dot is invalid.",
+      "op": "get",
+      "email": "."
+    },
+    {
+      "id": "email-invalid-two-dots",
+      "description": "Two dots are invalid.",
+      "op": "get",
+      "email": ".."
+    },
+    {
+      "id": "email-invalid-at-dot",
+      "description": "At sign followed by a dot is invalid.",
+      "op": "get",
+      "email": "@."
+    },
+    {
+      "id": "email-invalid-double-at",
+      "description": "Unquoted duplicate @ is invalid.",
+      "op": "get",
+      "email": "a@b@example.com"
+    },
+    {
+      "id": "email-invalid-triple-at",
+      "description": "Three unquoted @ signs are invalid.",
+      "op": "get",
+      "email": "a@b@c"
+    },
+    {
+      "id": "email-invalid-local-ends-with-at",
+      "description": "Local part ending with @ and empty domain is invalid.",
+      "op": "get",
+      "email": "a@@example.com"
+    },
+    {
+      "id": "email-invalid-email-in-email",
+      "description": "Two full addresses are invalid.",
+      "op": "get",
+      "email": "a@b.c@d.e"
+    },
+    {
+      "id": "email-invalid-leading-dot-local",
+      "description": "Local part starting with a dot is invalid.",
+      "op": "get",
+      "email": ".a@example.com"
+    },
+    {
+      "id": "email-invalid-trailing-dot-local",
+      "description": "Local part ending with a dot is invalid.",
+      "op": "get",
+      "email": "a.@example.com"
+    },
+    {
+      "id": "email-invalid-consecutive-dots-local",
+      "description": "Consecutive dots in the unquoted local part are invalid.",
+      "op": "get",
+      "email": "a..b@example.com"
+    },
+    {
+      "id": "email-invalid-consecutive-dots-domain",
+      "description": "Consecutive dots in the domain are invalid.",
+      "op": "get",
+      "email": "a@example..com"
+    },
+    {
+      "id": "email-invalid-trailing-dot-domain",
+      "description": "Trailing dot in the domain is invalid.",
+      "op": "get",
+      "email": "a@example.com."
+    },
+    {
+      "id": "email-invalid-leading-dot-domain",
+      "description": "Leading dot in the domain is invalid.",
+      "op": "get",
+      "email": "a@.example.com"
+    },
+    {
+      "id": "email-invalid-only-dots-domain",
+      "description": "Domain made of dots only is invalid.",
+      "op": "get",
+      "email": "a@.."
+    },
+    {
+      "id": "email-invalid-trailing-two-dots-domain",
+      "description": "Two trailing dots in the domain are invalid.",
+      "op": "get",
+      "email": "a@example.com.."
+    },
+    {
+      "id": "email-invalid-dot-then-label",
+      "description": "Dot followed by a label right after @ is invalid.",
+      "op": "get",
+      "email": "a@.b.c"
+    },
+    {
+      "id": "email-invalid-double-dots-inside-domain",
+      "description": "Double dot in the middle of the domain is invalid.",
+      "op": "get",
+      "email": "a@b..c..d"
+    },
+    {
+      "id": "email-invalid-leading-and-trailing-dot",
+      "description": "Dots on both ends are invalid.",
+      "op": "get",
+      "email": ".@.a"
+    },
+    {
+      "id": "email-invalid-display-name",
+      "description": "Display name with angle brackets is invalid.",
+      "op": "get",
+      "email": "Jane Van Placeholder <jane@example.com>"
+    },
+    {
+      "id": "email-invalid-angle-wrapped",
+      "description": "Angle brackets around the address are invalid.",
+      "op": "get",
+      "email": "<jane@example.com>"
+    },
+    {
+      "id": "email-invalid-angle-after",
+      "description": "A trailing angle bracket is invalid.",
+      "op": "get",
+      "email": "jane@example.com>"
+    },
+    {
+      "id": "email-invalid-angle-before",
+      "description": "A leading angle bracket is invalid.",
+      "op": "get",
+      "email": "<jane@example.com"
+    },
+    {
+      "id": "email-invalid-bracket-local",
+      "description": "Square bracket in the local part is invalid.",
+      "op": "get",
+      "email": "a[b]@example.com"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-after-domain",
+      "description": "Egulias accepts an address literal appended to a domain name.",
+      "op": "get",
+      "email": "a@b[c]"
+    },
+    {
+      "id": "email-invalid-comma-local",
+      "description": "Comma in the local part is invalid.",
+      "op": "get",
+      "email": "a,b@example.com"
+    },
+    {
+      "id": "email-invalid-semicolon-local",
+      "description": "Semicolon in the local part is invalid.",
+      "op": "get",
+      "email": "a;b@example.com"
+    },
+    {
+      "id": "email-invalid-colon-local",
+      "description": "Colon in the local part is invalid.",
+      "op": "get",
+      "email": "a:b@example.com"
+    },
+    {
+      "id": "email-invalid-angle-local",
+      "description": "Angle bracket in the local part is invalid.",
+      "op": "get",
+      "email": "a<>@example.com"
+    },
+    {
+      "id": "email-invalid-backslash-local",
+      "description": "Backslash in the unquoted local part is invalid.",
+      "op": "get",
+      "email": "a\\b@example.com"
+    },
+    {
+      "id": "email-invalid-backslash-domain",
+      "description": "Backslash in the domain is invalid.",
+      "op": "get",
+      "email": "a@b\\c"
+    },
+    {
+      "id": "email-invalid-semicolon-domain",
+      "description": "Semicolon in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c;d"
+    },
+    {
+      "id": "email-invalid-colon-domain",
+      "description": "Colon (port) in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c:8080"
+    },
+    {
+      "id": "email-invalid-colon-domain-bare",
+      "description": "Bare colon after the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c:"
+    },
+    {
+      "id": "email-invalid-comma-domain",
+      "description": "Comma in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c,d"
+    },
+    {
+      "id": "email-invalid-slash-domain",
+      "description": "Slash in the domain is invalid.",
+      "op": "get",
+      "email": "a@b/c.d"
+    },
+    {
+      "id": "email-invalid-question-domain",
+      "description": "Question mark in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c?"
+    },
+    {
+      "id": "email-invalid-hash-domain",
+      "description": "Hash in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c#"
+    },
+    {
+      "id": "email-invalid-bang-domain",
+      "description": "Exclamation mark in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c!"
+    },
+    {
+      "id": "email-invalid-asterisk-domain",
+      "description": "Asterisk in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c*"
+    },
+    {
+      "id": "email-invalid-quote-domain",
+      "description": "Single quote in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c'"
+    },
+    {
+      "id": "email-invalid-backtick-domain",
+      "description": "Backtick in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c`"
+    },
+    {
+      "id": "email-invalid-caret-domain",
+      "description": "Caret in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c^"
+    },
+    {
+      "id": "email-invalid-pipe-domain",
+      "description": "Pipe in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c|"
+    },
+    {
+      "id": "email-invalid-tilde-domain",
+      "description": "Tilde in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c~"
+    },
+    {
+      "id": "email-invalid-brace-domain",
+      "description": "Opening brace in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c{"
+    },
+    {
+      "id": "email-invalid-brace-close-domain",
+      "description": "Closing brace in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c}"
+    },
+    {
+      "id": "email-invalid-paren-domain",
+      "description": "Parenthesis in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c("
+    },
+    {
+      "id": "email-invalid-paren-close-domain",
+      "description": "Closing parenthesis in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c)"
+    },
+    {
+      "id": "email-invalid-bracket-open-domain",
+      "description": "Opening bracket in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c["
+    },
+    {
+      "id": "email-invalid-bracket-close-domain",
+      "description": "Closing bracket in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c]"
+    },
+    {
+      "id": "email-invalid-plus-domain",
+      "description": "Plus in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c+d"
+    },
+    {
+      "id": "email-invalid-underscore-domain",
+      "description": "Underscore in the domain is invalid.",
+      "op": "get",
+      "email": "a@b_c.com"
+    },
+    {
+      "id": "email-invalid-underscore-domain-only",
+      "description": "Underscore-only domain is invalid.",
+      "op": "get",
+      "email": "a@b_c"
+    },
+    {
+      "id": "email-invalid-underscore-tld",
+      "description": "Underscore in the TLD is invalid.",
+      "op": "get",
+      "email": "a@example_c.com"
+    },
+    {
+      "id": "email-invalid-leading-hyphen-domain",
+      "description": "Domain label starting with a hyphen is invalid.",
+      "op": "get",
+      "email": "a@-example.com"
+    },
+    {
+      "id": "email-invalid-trailing-hyphen-domain",
+      "description": "Domain label ending with a hyphen is invalid.",
+      "op": "get",
+      "email": "a@example-.com"
+    },
+    {
+      "id": "email-invalid-hyphen-only-label",
+      "description": "Hyphen-only domain label is invalid.",
+      "op": "get",
+      "email": "a@-"
+    },
+    {
+      "id": "email-invalid-underscore-only-label",
+      "description": "Underscore-only domain label is invalid.",
+      "op": "get",
+      "email": "a@_"
+    },
+    {
+      "id": "email-valid-double-hyphen-label",
+      "description": "Label with a double hyphen in the middle is accepted.",
+      "op": "get",
+      "email": "a@b--c.com"
+    },
+    {
+      "id": "email-invalid-percent-domain",
+      "description": "Percent sign in the domain is invalid.",
+      "op": "get",
+      "email": "a@%b.c"
+    },
+    {
+      "id": "email-invalid-percent-encoding-domain",
+      "description": "Percent-encoded dot in the domain is invalid.",
+      "op": "get",
+      "email": "a@b%2Ec"
+    },
+    {
+      "id": "email-invalid-equals-domain",
+      "description": "Equals sign in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c=e"
+    },
+    {
+      "id": "email-invalid-ampersand-domain",
+      "description": "Ampersand in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c&e"
+    },
+    {
+      "id": "email-invalid-dollar-domain",
+      "description": "Dollar in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c$"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-ipv4",
+      "description": "Egulias RFCValidation accepts an IPv4 domain literal.",
+      "op": "get",
+      "email": "postmaster@[127.0.0.1]"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-ipv6",
+      "description": "Egulias RFCValidation accepts an IPv6 domain literal.",
+      "op": "get",
+      "email": "postmaster@[IPv6:::1]"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-ipv6-full",
+      "description": "Full IPv6 domain literal is accepted.",
+      "op": "get",
+      "email": "a@[IPv6:2001:db8::1]"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-ipv6-uppercase",
+      "description": "Uppercase IPv6 address in a domain literal is accepted.",
+      "op": "get",
+      "email": "a@[IPv6:2001:DB8::1]"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-lowercase-tag",
+      "description": "Lowercase ipv6 tag in a domain literal is accepted.",
+      "op": "get",
+      "email": "a@[ipv6:::1]"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-bad-ipv6",
+      "description": "Egulias does not validate the IPv6 address itself.",
+      "op": "get",
+      "email": "a@[IPv6:zzzz::1]"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-five-octets",
+      "description": "Egulias does not validate IPv4 octets.",
+      "op": "get",
+      "email": "a@[1.2.3.4.5]"
+    },
+    {
+      "id": "email-php-accepts-domain-literal-octet-256",
+      "description": "Egulias accepts an out-of-range octet in a domain literal.",
+      "op": "get",
+      "email": "a@[256.1.1.1]"
+    },
+    {
+      "id": "email-php-accepts-rfc-comment-local",
+      "description": "Egulias RFCValidation accepts RFC comments in the local part.",
+      "op": "get",
+      "email": "user(comment)@example.com"
+    },
+    {
+      "id": "email-php-accepts-rfc-comment-leading",
+      "description": "Leading comment before the local part is accepted.",
+      "op": "get",
+      "email": "(comment)user@example.com"
+    },
+    {
+      "id": "email-php-accepts-rfc-comment-after-dot",
+      "description": "Comment after a dot in the local part is accepted.",
+      "op": "get",
+      "email": "a.(b)@example.com"
+    },
+    {
+      "id": "email-php-accepts-rfc-comment-in-domain",
+      "description": "Comment inside the domain is accepted.",
+      "op": "get",
+      "email": "a@(comment)b.c"
+    },
+    {
+      "id": "email-php-accepts-rfc-comment-around-at",
+      "description": "Comment before the @ sign is accepted.",
+      "op": "get",
+      "email": "a(comment)@example.com"
+    },
+    {
+      "id": "email-invalid-rfc-comment-trailing-domain",
+      "description": "Trailing comment in the domain is invalid.",
+      "op": "get",
+      "email": "a@b.c(comment)"
+    },
+    {
+      "id": "email-invalid-rfc-comment-empty-trailing",
+      "description": "Empty trailing comment is invalid.",
+      "op": "get",
+      "email": "a@b.c()"
+    },
+    {
+      "id": "email-valid-ipv4-lookup-domain",
+      "description": "Plain dotted-quad as domain is valid.",
+      "op": "get",
+      "email": "a@127.0.0.1"
+    },
+    {
+      "id": "email-valid-ipv4-domain",
+      "description": "Dotted-quad domain.",
+      "op": "get",
+      "email": "a@1.2.3.4"
+    },
+    {
+      "id": "email-valid-numeric-local-ipv4-domain",
+      "description": "Numeric local part with dotted-quad domain.",
+      "op": "get",
+      "email": "123@1.2.3.4"
+    },
+    {
+      "id": "email-valid-ipv4-zeros",
+      "description": "All-zero dotted-quad domain is valid.",
+      "op": "get",
+      "email": "a@0.0.0.0"
+    },
+    {
+      "id": "email-valid-ipv4-octet-256",
+      "description": "Egulias does not validate IPv4 octets in a dotted-quad domain.",
+      "op": "get",
+      "email": "a@0.0.0.256"
+    },
+    {
+      "id": "email-valid-ipv4-large-octets",
+      "description": "Large octets in a dotted-quad domain.",
+      "op": "get",
+      "email": "a@999.999.999.999"
+    },
+    {
+      "id": "email-valid-ipv4-three-octets",
+      "description": "Three numeric labels are a valid domain.",
+      "op": "get",
+      "email": "a@1.2.3"
+    },
+    {
+      "id": "email-valid-local-63-bytes",
+      "description": "63-byte ASCII local part is valid.",
+      "op": "get",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "email-valid-local-64-bytes",
+      "description": "64-byte ASCII local part is valid.",
+      "op": "get",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "email-php-accepts-local-65-bytes",
+      "description": "Egulias accepts a 65-byte local part; the 64-byte limit is only a warning for it.",
+      "op": "get",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "email-php-accepts-local-100-bytes",
+      "description": "Egulias accepts a 100-byte local part.",
+      "op": "get",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "email-valid-local-32-two-byte-chars",
+      "description": "32 two-byte characters = 64 bytes local part.",
+      "op": "get",
+      "email": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü@example.com"
+    },
+    {
+      "id": "email-php-accepts-local-33-two-byte-chars",
+      "description": "33 two-byte characters = 66 bytes: Egulias counts characters.",
+      "op": "get",
+      "email": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü@example.com"
+    },
+    {
+      "id": "email-php-accepts-local-100-two-byte-chars",
+      "description": "100 two-byte characters = 200 bytes: Egulias counts characters.",
+      "op": "get",
+      "email": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü@example.com"
+    },
+    {
+      "id": "email-valid-domain-label-63-bytes",
+      "description": "63-byte domain label is valid.",
+      "op": "get",
+      "email": "a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com"
+    },
+    {
+      "id": "email-invalid-domain-label-64-bytes",
+      "description": "64-byte domain label is invalid.",
+      "op": "get",
+      "email": "a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com"
+    },
+    {
+      "id": "email-valid-domain-label-63-numeric",
+      "description": "63-character numeric domain label.",
+      "op": "get",
+      "email": "a@123456789012345678901234567890123456789012345678901234567890123.com"
+    },
+    {
+      "id": "email-php-rejects-two-63-byte-labels",
+      "description": "254 bytes with 63-, 63- and 57-byte domain labels: the second 63-byte label is rejected by Egulias.",
+      "op": "get",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.com"
+    },
+    {
+      "id": "email-invalid-total-255-bytes",
+      "description": "255 bytes: exceeds Laravel's 254-byte cap.",
+      "op": "get",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.com"
+    },
+    {
+      "id": "email-invalid-total-300-bytes",
+      "description": "300 bytes exceeds Laravel's 254-byte cap.",
+      "op": "get",
+      "email": "very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.very.long@example.com"
+    },
+    {
+      "id": "email-invalid-domain-very-long",
+      "description": "Very long single label domain exceeds limits.",
+      "op": "get",
+      "email": "a@dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcom"
+    },
+    {
+      "id": "email-long-idna-labels-raw-under-254",
+      "description": "Four 30-character umlaut labels: 249 raw bytes, longer once converted to ASCII.",
+      "op": "get",
+      "email": "a@üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü.com"
+    },
+    {
+      "id": "email-valid-unicode-domain-bytes-under-254",
+      "description": "Unicode domain under 254 raw bytes.",
+      "op": "get",
+      "email": "a@üüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüü.üüüüüüüüüüüüüüüüüüüü.com"
+    },
+    {
+      "id": "email-total-253-bytes-many-labels",
+      "description": "253 bytes over many one-character labels.",
+      "op": "get",
+      "email": "a@b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.com"
+    },
+    {
+      "id": "email-total-254-bytes-many-labels",
+      "description": "254 bytes: Laravel's cap is inclusive.",
+      "op": "get",
+      "email": "aa@b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.com"
+    },
+    {
+      "id": "email-total-255-bytes-many-labels",
+      "description": "255 bytes exceeds Laravel's 254-byte cap.",
+      "op": "get",
+      "email": "aaa@b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.com"
+    },
+    {
+      "id": "email-php-rejects-second-label-63-bytes",
+      "description": "A 63-byte label after the first domain label: rejected by Egulias, accepted by Laravel for Rust.",
+      "op": "get",
+      "email": "a@b.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.com"
+    },
+    {
+      "id": "email-php-rejects-tld-63-bytes",
+      "description": "A 63-byte top-level label: rejected by Egulias, accepted by Laravel for Rust.",
+      "op": "get",
+      "email": "a@b.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "id": "email-tld-62-bytes",
+      "description": "A 62-byte top-level label.",
+      "op": "get",
+      "email": "a@b.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "id": "email-egulias-417-one-63-byte-label",
+      "description": "A single 63-byte domain label is valid (egulias/EmailValidator#417).",
+      "op": "get",
+      "email": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com"
+    },
+    {
+      "id": "email-egulias-417-63-then-63",
+      "description": "A 63-byte label followed by another: rejected by egulias/EmailValidator#417, a valid DNS name.",
+      "op": "get",
+      "email": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+    },
+    {
+      "id": "email-egulias-417-63-then-62",
+      "description": "A 63-byte label followed by a 62-byte label is valid.",
+      "op": "get",
+      "email": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+    },
+    {
+      "id": "email-egulias-417-62-then-63",
+      "description": "A 62-byte label followed by a 63-byte label: rejected by egulias/EmailValidator#417, a valid DNS name.",
+      "op": "get",
+      "email": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+    },
+    {
+      "id": "email-egulias-417-three-labels",
+      "description": "Three labels, two of them 63 bytes: rejected by egulias/EmailValidator#417.",
+      "op": "get",
+      "email": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+    },
+    {
+      "id": "email-php-accepts-backslash-escaped-at",
+      "description": "A backslash before the @ sign is an escape for Egulias.",
+      "op": "get",
+      "email": "a\\@example.com"
+    },
+    {
+      "id": "email-php-accepts-empty-domain-literal",
+      "description": "Egulias accepts an empty domain literal.",
+      "op": "get",
+      "email": "a@[]"
+    },
+    {
+      "id": "email-php-accepts-fullwidth-digits-local",
+      "description": "Egulias accepts fullwidth digits in the local part.",
+      "op": "get",
+      "email": "１２３@example.com"
+    },
+    {
+      "id": "email-php-rejects-soft-hyphen-local",
+      "description": "Egulias rejects a soft hyphen (U+00AD) in the local part.",
+      "op": "get",
+      "email": "a­@example.com"
+    },
+    {
+      "id": "email-php-accepts-ideographic-full-stop-domain",
+      "description": "Egulias accepts the ideographic full stop as a dot in the domain.",
+      "op": "get",
+      "email": "a@例え。テスト"
+    },
+    {
+      "id": "email-php-accepts-halfwidth-ideographic-full-stop-domain",
+      "description": "Egulias accepts the halfwidth ideographic full stop as a dot in the domain.",
+      "op": "get",
+      "email": "a@b｡c"
+    },
+    {
+      "id": "email-php-accepts-fullwidth-full-stop-domain",
+      "description": "Egulias accepts the fullwidth full stop as a dot in the domain.",
+      "op": "get",
+      "email": "a@b．c"
+    },
+    {
+      "id": "email-php-accepts-middle-dot-domain",
+      "description": "Egulias accepts the middle dot as a dot in the domain.",
+      "op": "get",
+      "email": "a@b·c"
+    },
+    {
+      "id": "email-php-accepts-dot-leader-domain",
+      "description": "Egulias accepts a dot leader as a dot in the domain.",
+      "op": "get",
+      "email": "a@b․c"
+    },
+    {
+      "id": "email-punycode-label-57-cjk",
+      "description": "A 57-character CJK label fits in 63 bytes as punycode.",
+      "op": "get",
+      "email": "a@日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日.jp"
+    },
+    {
+      "id": "email-punycode-label-58-cjk",
+      "description": "A 58-character CJK label is 64 bytes as punycode.",
+      "op": "get",
+      "email": "a@日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日.jp"
+    }
+  ]
+}

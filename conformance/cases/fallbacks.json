@@ -1,0 +1,299 @@
+{
+  "group": "fallbacks",
+  "description": "Distinct fluent fallback() vs config fallback validation, mm->mp normalization, keywords, and URL schemes.",
+  "cases": [
+    {
+      "id": "fallback-fluent-mp",
+      "description": "Fluent fallback('mp') sets d=mp.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "mp"
+    },
+    {
+      "id": "fallback-fluent-mm-alias",
+      "description": "Fluent fallback('mm') normalizes legacy 'mm' to 'mp'.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "mm"
+    },
+    {
+      "id": "fallback-config-mm-unchanged",
+      "description": "Configured fallback='mm' is not normalized in PHP and emits d=mm.",
+      "op": "get",
+      "email": "a@example.com",
+      "inline": {
+        "fallback": "mm"
+      }
+    },
+    {
+      "id": "fallback-fluent-identicon",
+      "description": "Fluent fallback('identicon') sets d=identicon.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "identicon"
+    },
+    {
+      "id": "fallback-fluent-monsterid",
+      "description": "Fluent fallback('monsterid') sets d=monsterid.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "monsterid"
+    },
+    {
+      "id": "fallback-fluent-wavatar",
+      "description": "Fluent fallback('wavatar') sets d=wavatar.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "wavatar"
+    },
+    {
+      "id": "fallback-fluent-retro",
+      "description": "Fluent fallback('retro') sets d=retro.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "retro"
+    },
+    {
+      "id": "fallback-fluent-robohash",
+      "description": "Fluent fallback('robohash') sets d=robohash.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "robohash"
+    },
+    {
+      "id": "fallback-fluent-blank",
+      "description": "Fluent fallback('blank') sets d=blank.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "blank"
+    },
+    {
+      "id": "fallback-fluent-404-rejected",
+      "description": "PHP fluent fallback('404') is not in the allowlist and falls back to config.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "404"
+    },
+    {
+      "id": "fallback-config-404-accepted",
+      "description": "Configured fallback='404' emits d=404.",
+      "op": "get",
+      "email": "a@example.com",
+      "inline": {
+        "fallback": "404"
+      }
+    },
+    {
+      "id": "fallback-config-initials-passthrough",
+      "description": "Configured fallback='initials' passes through unvalidated in PHP.",
+      "op": "get",
+      "email": "a@example.com",
+      "inline": {
+        "fallback": "initials"
+      }
+    },
+    {
+      "id": "fallback-fluent-uppercase-invalid",
+      "description": "Fluent fallback('MP') is case-sensitive and ignored in PHP.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "MP"
+    },
+    {
+      "id": "fallback-fluent-invalid-word",
+      "description": "Fluent fallback('not-a-fallback') is ignored and reloads config default in PHP.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "not-a-fallback"
+    },
+    {
+      "id": "fallback-fluent-https-url-with-path",
+      "description": "Valid HTTPS fallback URL with path is accepted and RFC 1738 encoded.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com/images/avatar.jpg"
+    },
+    {
+      "id": "fallback-fluent-http-url-with-root-slash",
+      "description": "Valid HTTP fallback URL with root '/' path is accepted.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "http://example.com/"
+    },
+    {
+      "id": "fallback-fluent-uppercase-scheme-host",
+      "description": "Valid HTTPS URL with uppercase scheme/host is preserved verbatim before encoding.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "HTTPS://Example.COM/Avatar.PNG"
+    },
+    {
+      "id": "fallback-fluent-punycode-url",
+      "description": "Valid punycode HTTPS URL with path is accepted.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://xn--r8jz45g.xn--zckzah/avatar.png"
+    },
+    {
+      "id": "fallback-fluent-unicode-url-rejected",
+      "description": "Unencoded Unicode URL is rejected by PHP filter_var.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://例え.テスト/画像.png"
+    },
+    {
+      "id": "fallback-fluent-url-missing-path",
+      "description": "URL without a path is rejected by FILTER_FLAG_PATH_REQUIRED.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com"
+    },
+    {
+      "id": "fallback-fluent-url-slash-only-in-query",
+      "description": "A slash inside the query string does not satisfy the path requirement.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com?a=/b"
+    },
+    {
+      "id": "fallback-fluent-url-slash-only-in-fragment",
+      "description": "A slash inside the fragment does not satisfy the path requirement.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com#a/b"
+    },
+    {
+      "id": "fallback-fluent-url-userinfo-php-accepts",
+      "description": "PHP filter_var accepts embedded credentials in fallback URLs.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://user:pass@example.com/avatar.png"
+    },
+    {
+      "id": "fallback-fluent-url-malformed-percent-php-accepts",
+      "description": "PHP filter_var accepts malformed percent escapes such as %zz.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com/%zz.png"
+    },
+    {
+      "id": "fallback-fluent-url-javascript-scheme-php-accepts",
+      "description": "PHP filter_var unsafely accepts javascript://a/b.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "javascript://a/b"
+    },
+    {
+      "id": "fallback-fluent-url-file-scheme-php-accepts",
+      "description": "PHP filter_var unsafely accepts file:///etc/passwd.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "file:///etc/passwd"
+    },
+    {
+      "id": "fallback-fluent-url-ftp-scheme-php-accepts",
+      "description": "PHP filter_var unsafely accepts ftp://example.com/a.jpg.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "ftp://example.com/a.jpg"
+    },
+    {
+      "id": "fallback-fluent-url-mailto-scheme-php-accepts",
+      "description": "PHP filter_var unsafely accepts mailto:a@b.c/d.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "mailto:a@b.c/d"
+    },
+    {
+      "id": "fallback-fluent-url-relative-scheme-rejected",
+      "description": "Protocol-relative URL //example.com/a.jpg is rejected.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "//example.com/a.jpg"
+    },
+    {
+      "id": "fallback-fluent-url-large-octets-php-accepts",
+      "description": "PHP filter_var accepts an out-of-range dotted-quad host.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://999.999.999.999/a.jpg"
+    },
+    {
+      "id": "fallback-fluent-url-trailing-dot-host",
+      "description": "Fully qualified host with a trailing dot is accepted.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com./a.jpg"
+    },
+    {
+      "id": "fallback-fluent-url-port-out-of-range-rejected",
+      "description": "Port above 65535 is rejected.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com:65536/a.jpg"
+    },
+    {
+      "id": "fallback-fluent-url-leading-dot-host-rejected",
+      "description": "Host starting with a dot is rejected.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://.example.com/a.jpg"
+    },
+    {
+      "id": "fallback-fluent-url-underscore-host-rejected",
+      "description": "Underscore in the host is rejected.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://exa_mple.com/a.jpg"
+    },
+    {
+      "id": "fallback-fluent-url-root-path-only",
+      "description": "A URL whose path is only the root slash is accepted.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com/"
+    },
+    {
+      "id": "fallback-fluent-url-ipv6-literal-host",
+      "description": "IPv6 literal host with a port is accepted.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "http://[::1]:8080/avatar.png"
+    },
+    {
+      "id": "fallback-fluent-url-percent-encoded-path",
+      "description": "Percent-encoded path is accepted and kept as written.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com/a%20b.jpg"
+    },
+    {
+      "id": "fallback-fluent-empty-string",
+      "description": "Empty string is ignored and reloads config default in PHP.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": ""
+    },
+    {
+      "id": "fallback-fluent-leading-space",
+      "description": "A URL with a leading space is rejected by filter_var.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": " https://example.com/a.jpg"
+    },
+    {
+      "id": "fallback-fluent-trailing-newline",
+      "description": "A URL with a trailing newline is rejected by filter_var.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://example.com/a.jpg\n"
+    },
+    {
+      "id": "fallback-fluent-punycode-emoji-domain",
+      "description": "Punycode emoji IDN domain with path is accepted.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "https://xn--e28h/a.png"
+    }
+  ]
+}

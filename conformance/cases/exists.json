@@ -1,0 +1,82 @@
+{
+  "group": "exists",
+  "description": "Real Gravatar::exists() calls via namespace-intercepted get_headers() capturing probe URL and exact PHP return value.",
+  "cases": [
+    {
+      "id": "exists-200-ok",
+      "description": "HTTP 200 OK returns int(9) (truthy strpos offset) in PHP and probes with d=404.",
+      "op": "exists",
+      "email": "someone@example.com",
+      "headers": ["HTTP/1.1 200 OK"]
+    },
+    {
+      "id": "exists-404-not-found",
+      "description": "HTTP 404 Not Found returns false in PHP.",
+      "op": "exists",
+      "email": "someone@example.com",
+      "headers": ["HTTP/1.1 404 Not Found"]
+    },
+    {
+      "id": "exists-302-then-200",
+      "description": "PHP only checks $headers[0], so 302 followed by 200 returns false.",
+      "op": "exists",
+      "email": "someone@example.com",
+      "headers": ["HTTP/1.1 302 Found", "HTTP/1.1 200 OK"]
+    },
+    {
+      "id": "exists-500-server-error",
+      "description": "HTTP 500 returns false in PHP.",
+      "op": "exists",
+      "email": "someone@example.com",
+      "headers": ["HTTP/1.1 500 Internal Server Error"]
+    },
+    {
+      "id": "exists-5200-substring-quirk",
+      "description": "PHP strpos($headers[0], '200') matches substring '200' inside status 5200 and returns int(10).",
+      "op": "exists",
+      "email": "someone@example.com",
+      "headers": ["HTTP/1.1 5200 Custom"]
+    },
+    {
+      "id": "exists-network-failure-false",
+      "description": "When get_headers() returns false on transport error, PHP silently returns false.",
+      "op": "exists",
+      "email": "someone@example.com",
+      "headers": false
+    },
+    {
+      "id": "exists-secure-config-preserved",
+      "description": "exists() preserves secure=true, size, maximumRating, and forceExtension from default config.",
+      "op": "exists",
+      "email": "someone@example.com",
+      "config": {
+        "default": {
+          "size": 128,
+          "secure": true,
+          "maximumRating": "pg",
+          "forceExtension": "png"
+        }
+      },
+      "headers": ["HTTP/1.1 200 OK"]
+    },
+    {
+      "id": "exists-force-default-bug",
+      "description": "PHP keeps forceDefault=true from default config during exists(), emitting d=404&forcedefault=y.",
+      "op": "exists",
+      "email": "someone@example.com",
+      "config": {
+        "default": {
+          "forceDefault": true
+        }
+      },
+      "headers": ["HTTP/1.1 404 Not Found"]
+    },
+    {
+      "id": "exists-invalid-email-throws",
+      "description": "exists() validates the email before making any HTTP request.",
+      "op": "exists",
+      "email": "not-an-email",
+      "headers": ["HTTP/1.1 200 OK"]
+    }
+  ]
+}
