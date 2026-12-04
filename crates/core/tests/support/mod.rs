@@ -1,0 +1,445 @@
+//! Loads the PHP fixtures and runs their cases through this crate.
+//!
+//! PHP's recorded result and this crate's result are both written in one vocabulary:
+//! `{"url": "..."}` for a URL, `{"error": "invalid-email"}` (or `unknown-group`, `invalid-fallback`,
+//! `invalid-rating`, `invalid-size`, `invalid-extension`) for a rejection, and
+//! `{"exists": {"url": "...", "result": "true" | "false" | "error"}}` for an `exists()` probe.
+//! `conformance/fixtures/differences.json` lists the cases where the ports deliberately differ from
+//! PHP, with the result both ports give instead.
+
+#![allow(dead_code)]
+
+use std::collections::BTreeMap;
+use std::str::FromStr;
+
+use laravel_rust_gravatar_core as core;
+use serde_json::{Value, json};
+use sha2::Digest;
+
+pub const GROUPS: [&str; 5] = ["urls", "fallbacks", "sequences", "emails", "exists"];
+
+/// Parses committed JSON. A malformed fixture is a broken commit, not a failing assertion.
+fn parse(text: &str) -> Value {
+    serde_json::from_str(text).unwrap_or_else(|error| panic!("malformed fixture JSON: {error}"))
+}
+
+/// Unwraps a value a well-formed fixture always holds.
+fn must<T>(value: Option<T>, what: &str) -> T {
+    value.unwrap_or_else(|| panic!("malformed fixture: no {what}"))
+}
+
+pub fn fixture(group: &str) -> Value {
+    let text = match group {
+        "urls" => include_str!("../../../../conformance/fixtures/urls.json"),
+        "fallbacks" => include_str!("../../../../conformance/fixtures/fallbacks.json"),
+        "sequences" => include_str!("../../../../conformance/fixtures/sequences.json"),
+        "emails" => include_str!("../../../../conformance/fixtures/emails.json"),
+        "exists" => include_str!("../../../../conformance/fixtures/exists.json"),
+        _ => panic!("unknown fixture group {group}"),
+    };
+    parse(text)
+}
+
+pub fn manifest() -> Value {
+    parse(include_str!("../../../../conformance/fixtures/manifest.json"))
+}
+
+pub fn differences() -> Value {
+    parse(include_str!("../../../../conformance/fixtures/differences.json"))
+}
+
+/// The `(group, id)` of every case listed in `differences.json` for `ability`.
+pub fn listed_for(ability: &str) -> Vec<(String, String)> {
+    must(differences()["differences"].as_array(), "differences array")
+        .iter()
+        .filter(|entry| entry["ability"] == ability)
+        .map(|entry| {
+            let case = must(entry["case"].as_str(), "difference case");
+            let (group, id) = case
+                .split_once(".json#")
+                .unwrap_or_else(|| panic!("bad case name {case}"));
+            (group.to_owned(), id.to_owned())
+        })
+        .collect()
+}
+
+/// Every case of a group: `(id, the case as PHP ran it)`.
+pub fn cases(group: &str) -> Vec<(String, Value)> {
+    must(fixture(group)["cases"].as_array(), "cases array")
+        .iter()
+        .map(|case| (must(case["id"].as_str(), "case id").to_owned(), case.clone()))
+        .collect()
+}
+
+/// What this crate gives instead of PHP's result, for a case listed in `differences.json`: the
+/// shared `port` value, or `rust` when the two ports differ. An entry that names only `go` doesn't
+/// concern this crate: it matches PHP there.
+pub fn listed(group: &str, id: &str) -> Option<Value> {
+    let name = format!("{group}.json#{id}");
+    must(differences()["differences"].as_array(), "differences array")
+        .iter()
+        .find(|entry| entry["case"] == name)
+        .and_then(|entry| entry.get("rust").or_else(|| entry.get("port")))
+        .cloned()
+}
+
+/// The ids of every case in `differences.json`, as `<group>.json#<id>`.
+pub fn listed_cases() -> Vec<String> {
+    must(differences()["differences"].as_array(), "differences array")
+        .iter()
+        .map(|entry| must(entry["case"].as_str(), "difference case").to_owned())
+        .collect()
+}
+
+/// What a call returned: a URL, a rejection, or the answer to an `exists()` probe.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    /// A URL.
+    Url(String),
+    /// The address, group, fallback, rating, size or extension was rejected.
+    Error(&'static str),
+    /// `exists()` would request `url`; `result` is `true`, `false` or `error`.
+    Exists { url: String, result: &'static str },
+}
+
+impl Outcome {
+    pub fn to_json(&self) -> Value {
+        match self {
+            Self::Url(url) => json!({ "url": url }),
+            Self::Error(code) => json!({ "error": code }),
+            Self::Exists { url, result } => json!({ "exists": { "url": url, "result": result } }),
+        }
+    }
+}
+
+/// PHP's recorded result of a step, in the vocabulary of [`Outcome::to_json`].
+pub fn php_outcome(step: &Value, php: &Value) -> Value {
+    if php["ok"] != true {
+        let class = php["error_class"].as_str().unwrap_or_default();
+        let code = if class.ends_with("InvalidEmailException") {
+            "invalid-email"
+        } else if class == "TypeError" {
+            "unknown-group"
+        } else {
+            panic!("PHP threw an unexpected exception: {class}")
+        };
+        return json!({ "error": code });
+    }
+    if step["op"] == "exists" {
+        let result = if php["value"].is_i64() && php["value"] != 0 {
+            "true"
+        } else {
+            "false"
+        };
+        return json!({ "exists": { "url": php["requested_url"], "result": result } });
+    }
+    if step["op"] == "hash_only" {
+        return json!({ "hash": php["value"] });
+    }
+    json!({ "url": php["value"] })
+}
+
+/// Every optional parameter cleared: a `default` group that sets nothing.
+fn nothing() -> core::Overrides {
+    core::Overrides::new()
+        .without_size()
+        .without_fallback()
+        .without_maximum_rating()
+        .without_extension()
+}
+
+/// A `Gravatar` built from a case's `config`: the `default` entry layered over PHP's shipped
+/// defaults (or over nothing when the case replaces the whole config), and every other entry as a
+/// named group.
+fn harness(config: Option<&Value>, replace_all: bool) -> Result<core::Gravatar, Outcome> {
+    let Some(config) = config.filter(|config| !config.is_null()) else {
+        return Ok(core::Gravatar::default());
+    };
+    let base = if replace_all {
+        nothing()
+    } else {
+        core::Overrides::new()
+    };
+    let mut default = base.clone();
+    let mut groups = core::Groups::new();
+    for (name, values) in must(config.as_object(), "config object") {
+        if name == "default" {
+            default = base.clone().merged_with(overrides(values)?);
+        } else {
+            groups
+                .insert(name.clone(), overrides(values)?)
+                .map_err(|error| panic!("{}", error))?;
+        }
+    }
+    Ok(core::Gravatar::new(default).groups(groups))
+}
+
+/// Converts the PHP values of one group or inline array into [`core::Overrides`].
+///
+/// A falsy value leaves its parameter out, as in PHP. A value this crate's types can't hold is the
+/// crate's own error for it.
+fn overrides(values: &Value) -> Result<core::Overrides, Outcome> {
+    let mut out = core::Overrides::new();
+    // An empty PHP array is JSON `[]`.
+    let Some(values) = values.as_object() else {
+        return Ok(out);
+    };
+    for (key, value) in values {
+        match key.as_str() {
+            "size" => {
+                out = match value {
+                    Value::Null => out.without_size(),
+                    Value::Number(number) => {
+                        // PHP sends any integer; floats and strings leave `s` out.
+                        if number.as_u64() == Some(0) {
+                            out.without_size()
+                        } else if let Some(pixels) = number.as_i64().and_then(|n| u16::try_from(n).ok()) {
+                            out.size(core::Size::new(pixels).map_err(code_of)?)
+                        } else if number.is_i64() {
+                            return Err(Outcome::Error("invalid-size"));
+                        } else {
+                            out.without_size()
+                        }
+                    }
+                    _ => out.without_size(),
+                };
+            }
+            "fallback" => {
+                out = match value {
+                    Value::Null => out.without_fallback(),
+                    // The empty string is PHP's way of leaving the parameter out; any other
+                    // string goes through this crate's parser, whatever it answers.
+                    Value::String(text) => match core::Fallback::parse(text) {
+                        Ok(fallback) => out.fallback(fallback),
+                        Err(_) if text.is_empty() => out.without_fallback(),
+                        Err(error) => return Err(code_of(error)),
+                    },
+                    _ if value == &json!(0) || value == &json!(false) => out.without_fallback(),
+                    _ => return Err(Outcome::Error("invalid-fallback")),
+                };
+            }
+            "secure" => out = out.secure(value == &json!(true)),
+            "maximumRating" => {
+                out = match value {
+                    Value::String(text) => match core::Rating::from_str(text) {
+                        Ok(rating) => out.maximum_rating(rating),
+                        Err(_) if text.is_empty() => out.without_maximum_rating(),
+                        Err(error) => return Err(code_of(error)),
+                    },
+                    Value::Null => out.without_maximum_rating(),
+                    _ if value == &json!(0) || value.as_array().is_some_and(Vec::is_empty) => {
+                        out.without_maximum_rating()
+                    }
+                    _ => return Err(Outcome::Error("invalid-rating")),
+                };
+            }
+            "forceDefault" => out = out.force_default(value == &json!(true)),
+            "forceExtension" => {
+                out = match value {
+                    Value::Null => out.without_extension(),
+                    Value::String(text) => match core::Extension::parse(text) {
+                        Ok(extension) => out.force_extension(extension),
+                        Err(_) if text.is_empty() => out.without_extension(),
+                        Err(_) => return Err(Outcome::Error("invalid-extension")),
+                    },
+                    _ if value == &json!(0) || value == &json!(false) => out.without_extension(),
+                    _ => return Err(Outcome::Error("invalid-extension")),
+                };
+            }
+            _ => {}
+        }
+    }
+    Ok(out)
+}
+
+/// The rejection in the fixture vocabulary.
+fn code_of(error: core::Error) -> Outcome {
+    let code = match error {
+        core::Error::InvalidEmail => "invalid-email",
+        core::Error::UnknownGroup(_) => "unknown-group",
+        core::Error::InvalidGroupName(_) => "invalid-group-name",
+        core::Error::InvalidFallback => "invalid-fallback",
+        core::Error::InvalidRating => "invalid-rating",
+        core::Error::InvalidSize => "invalid-size",
+        core::Error::InvalidExtension => "invalid-extension",
+        core::Error::InvalidHash => "invalid-hash",
+        _ => "invalid-group-name",
+    };
+    Outcome::Error(code)
+}
+
+/// The email of a step. Bytes that aren't UTF-8 can't be a Rust `&str` at all.
+fn email_of(step: &Value) -> Result<String, Outcome> {
+    if let Some(hex) = step["email_hex"].as_str() {
+        let bytes: Vec<u8> = (0..hex.len() / 2)
+            .map(|i| {
+                u8::from_str_radix(&hex[2 * i..2 * i + 2], 16)
+                    .unwrap_or_else(|error| panic!("bad email_hex: {error}"))
+            })
+            .collect();
+        return String::from_utf8(bytes).map_err(|_| Outcome::Error("invalid-email"));
+    }
+    Ok(must(step["email"].as_str(), "email").to_owned())
+}
+
+/// Runs one step of a case on `gravatar`.
+pub fn run(step: &Value, gravatar: &core::Gravatar) -> Result<Outcome, Outcome> {
+    match must(step["op"].as_str(), "op") {
+        "get" | "fallback_get" => {
+            let email = email_of(step)?;
+            let pending = gravatar.with();
+            let pending = match step.get("fallback") {
+                Some(Value::String(text)) => pending.fallback(core::Fallback::parse(text).map_err(code_of)?),
+                _ => pending,
+            };
+            let outcome = match (step.get("group"), step.get("inline")) {
+                // A string names a group; null selects the default group.
+                (Some(group @ Value::String(_)), _) => {
+                    pending.group(must(group.as_str(), "group")).url(&email)
+                }
+                (Some(_), _) => pending.url(&email),
+                (None, Some(inline)) => pending.overrides(overrides(inline)?).url(&email),
+                (None, None) => pending.url(&email),
+            };
+            outcome
+                .map(|url| Outcome::Url(url.into_string()))
+                .map_err(code_of)
+        }
+        "exists" => {
+            let email = email_of(step)?;
+            let url = gravatar.exists_url(&email).map_err(code_of)?;
+            let result = match first_status(step["headers"].clone()) {
+                Some(status) => match core::exists_from_status(status) {
+                    Some(true) => "true",
+                    Some(false) => "false",
+                    None => "error",
+                },
+                None => "error",
+            };
+            Ok(Outcome::Exists {
+                url: url.into_string(),
+                result,
+            })
+        }
+        "hash_only" => {
+            let email = email_of(step)?;
+            let mut hasher = sha2::Sha256::new();
+            hasher.update(core::normalize(&email).as_bytes());
+            let digest = hasher.finalize();
+            let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+            Ok(Outcome::Url(hex))
+        }
+        op => panic!("unknown op {op}"),
+    }
+}
+
+/// The status code of the first line of `get_headers()`'s answer, when there is one.
+fn first_status(headers: Value) -> Option<u16> {
+    headers
+        .as_array()?
+        .first()?
+        .as_str()?
+        .split(' ')
+        .nth(1)?
+        .parse()
+        .ok()
+}
+
+/// PHP's answer for `hash_only` steps is compared as a hash, not a URL.
+fn normalize_outcomes(step: &Value, php: Value, port: Outcome) -> (Value, Value) {
+    if step["op"] == "hash_only" {
+        let Outcome::Url(hash) = port else {
+            panic!("hash_only must return a hash")
+        };
+        return (php, json!({ "hash": hash }));
+    }
+    (php, port.to_json())
+}
+
+/// Runs a case and returns `(what PHP recorded, what this crate gives)`.
+pub fn compare(group: &str, case: &Value) -> (Value, Value) {
+    let replace_all = case["input"]["replace_config"] == true;
+    let gravatar = harness(
+        case.get("config").or_else(|| case["input"].get("config")),
+        replace_all,
+    )
+    .unwrap_or_else(|error| panic!("a fixture group holds a value this crate can't express: {error:?}"));
+    if group == "sequences" {
+        let steps = must(case["steps"].as_array(), "steps");
+        let php: Vec<Value> = steps
+            .iter()
+            .map(|entry| php_outcome(&entry["step"], &entry["php"]))
+            .collect();
+        // Every step runs on the same instance, as it did in PHP.
+        let port: Vec<Value> = steps
+            .iter()
+            .map(|entry| {
+                run(&entry["step"], &gravatar)
+                    .unwrap_or_else(|error| error)
+                    .to_json()
+            })
+            .collect();
+        return (json!({ "steps": php }), json!({ "steps": port }));
+    }
+    let step = &case["input"];
+    let php = php_outcome(step, &case["php"]);
+    let port = run(step, &gravatar).unwrap_or_else(|error| error);
+    normalize_outcomes(step, php, port)
+}
+
+/// Asserts that one case matches PHP, or the agreed difference.
+pub fn check(group: &str, id: &str) {
+    let Some((_, case)) = cases(group).into_iter().find(|(case_id, _)| case_id == id) else {
+        panic!("{group}.json has no case {id}")
+    };
+    let (php, port) = compare(group, &case);
+    match listed(group, id) {
+        None => assert_eq!(
+            port, php,
+            "{group}.json#{id}: PHP gave {php}, this crate gives {port}"
+        ),
+        Some(agreed) => {
+            assert_ne!(
+                port, php,
+                "{group}.json#{id} is listed as a difference but matches PHP"
+            );
+            assert_eq!(
+                port, agreed,
+                "{group}.json#{id}: differences.json promises {agreed}, this crate gives {port}"
+            );
+        }
+    }
+}
+
+/// Asserts that every case of every group matches PHP or its listed difference, and that every
+/// listed difference exists and is real.
+#[track_caller]
+pub fn check_all() {
+    let listed_all = listed_cases();
+    let mut seen = BTreeMap::new();
+    for group in GROUPS {
+        for (id, _) in cases(group) {
+            check(group, &id);
+            seen.insert(format!("{group}.json#{id}"), ());
+        }
+    }
+    for name in listed_all {
+        assert!(
+            seen.contains_key(&name),
+            "differences.json lists {name}, which is not a case"
+        );
+    }
+}
+
+/// Asserts that a case is listed in `differences.json` for an ability, and that this crate gives
+/// the promised result.
+#[track_caller]
+pub fn check_diverged(group: &str, id: &str, ability: &str) {
+    let all = differences();
+    let entry = must(all["differences"].as_array(), "differences array")
+        .iter()
+        .find(|entry| entry["case"] == format!("{group}.json#{id}"))
+        .unwrap_or_else(|| panic!("{group}.json#{id} is not listed in differences.json"));
+    assert_eq!(entry["ability"], ability, "{group}.json#{id}");
+    check(group, id);
+}

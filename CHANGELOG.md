@@ -9,3 +9,22 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 ### Added
 
 - The package scaffold.
+- `laravel-rust-gravatar-core`: Gravatar image URLs without a framework. A `Gravatar` holds the
+  `default` settings and named groups; `url`, `url_in`, `with` and `fallback` build URLs; every
+  setting is typed (`Size`, `Rating`, `Fallback`, `FallbackUrl`, `Extension`). Email addresses are
+  checked with Laravel for Rust's `email` rule and hashed with SHA-256 as PHP does.
+- The PHP oracle in `conformance/`: 396 cases run through `creativeorange/gravatar` 1.0.26 itself,
+  with the real `exists()` intercepted so no case touches the network, and `differences.json`
+  recording every deliberate difference shared with the Go port.
+
+### Changed
+
+- PHP's singleton remembered the last `fallback()` and leaked it into later calls, so a later
+  `exists()` answered 200 for every address. Nothing is stored between calls.
+- A fallback is validated in configuration as well as in `fallback()`: only Gravatar's keywords or an
+  `http`/`https` URL, and `mm` is normalised to `mp` everywhere.
+- Sizes are 1 to 2048 pixels, ratings one of the four keywords, and file extensions one of five image
+  formats in lower case. Invalid values are errors instead of silent omissions or broken URLs.
+- A URL without query parameters has no trailing `?`.
+- An unknown configuration group is `Error::UnknownGroup` instead of a PHP `TypeError`.
+- `exists()` sends `HEAD` with `d=404` and without `forcedefault`; `200` is `true`, `404` is `false`.
