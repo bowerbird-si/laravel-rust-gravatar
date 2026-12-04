@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-gravatar-conformance",
+    "description": "The PHP oracle for laravel-rust-gravatar's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "creativeorange/gravatar": "v1.0.26"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

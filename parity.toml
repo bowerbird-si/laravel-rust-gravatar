@@ -1,0 +1,141 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "creativeorange/gravatar"
+version = "1.0.26"
+commit = "3789de373029c8f8b94e0f880e3dc2ac36eac918"
+license = "MIT"
+url = "https://github.com/brainpink/gravatar"
+
+[environment]
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
+
+[environment.packages]
+"creativeorange/gravatar" = "1.0.26"
+
+[regenerate]
+setup = "install-php-extensions @composer >/dev/null"
+command = "conformance/generate.sh"
+outputs = ["conformance/fixtures"]
+
+[fixtures]
+count = 0
+source = "self"
+
+[parity]
+level = "partial"
+verified = 2026-12-04
+
+[[ability]]
+id = "gravatar.get"
+upstream = "Gravatar::get($email) / get($email, 'default') / get($email, null)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.get.group"
+upstream = "Gravatar::get($email, 'group')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.get.inline"
+upstream = "Gravatar::get($email, [...])"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.fallback"
+upstream = "Gravatar::fallback($fallback)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.fallback.mm-alias"
+upstream = "Gravatar::fallback('mm') normalized to 'mp'"
+status = "planned"
+
+[[ability]]
+id = "gravatar.fallback.url"
+upstream = "Gravatar::fallback($url) custom fallback URL"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.fallback.invalid"
+upstream = "Gravatar::fallback($invalid)"
+status = "planned"
+
+[[ability]]
+id = "gravatar.exists"
+upstream = "Gravatar::exists($email)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.hash"
+upstream = "hash('sha256', strtolower(trim($email)))"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.email.validate"
+upstream = "Gravatar::checkEmail($email) -> InvalidEmailException"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.config.size"
+upstream = "config('gravatar.default.size') (default 80)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.config.fallback"
+upstream = "config('gravatar.default.fallback') (default 'mp')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.config.secure"
+upstream = "config('gravatar.default.secure') (default false)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.config.max-rating"
+upstream = "config('gravatar.default.maximumRating') (default 'g')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.config.force-default"
+upstream = "config('gravatar.default.forceDefault') (default false)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.config.force-extension"
+upstream = "config('gravatar.default.forceExtension') (default 'jpg')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "gravatar.url.query"
+upstream = "Gravatar::getUrlParameters() (s, d, r, forcedefault, RFC 1738)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.provider"
+upstream = "GravatarServiceProvider (register, boot, provides, Composer discovery)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.facade"
+upstream = "Facades\\Gravatar (alias and static methods)"
+status = "planned"
