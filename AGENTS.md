@@ -2,7 +2,7 @@
 
 Rust port of creativeorange/gravatar: Gravatar image URLs, configuration groups, existence checks and MiniJinja template helpers for Laravel for Rust. Community package, not affiliated with Laravel.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/f0f321d6addb73341cb021969ab9d24c88435f44/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/1f7f588764c914e6abf4422ffcd0aca848cf0b9d/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 
@@ -39,7 +39,8 @@ matching one before you start:
 
 | Path | What |
 | --- | --- |
-| `crates/laravel-rust-gravatar/` | The crate |
+| `crates/core/` | `laravel-rust-gravatar-core`: URLs, validation and hashing without the framework |
+| `crates/laravel-rust-gravatar/` | `laravel-rust-gravatar`: the service provider, configuration, `exists()` and the template function |
 | `docs/` | User documentation, published on oss.bowerbird.si |
 | `design/` | Specs, decisions, threat model |
 | `conformance/` | The PHP oracle |
