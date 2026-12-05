@@ -647,6 +647,18 @@ impl PartialEq<&str> for GravatarUrl {
     }
 }
 
+impl PartialEq<String> for GravatarUrl {
+    fn eq(&self, other: &String) -> bool {
+        self.0 == *other
+    }
+}
+
+impl PartialEq<GravatarUrl> for String {
+    fn eq(&self, other: &GravatarUrl) -> bool {
+        *self == other.0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

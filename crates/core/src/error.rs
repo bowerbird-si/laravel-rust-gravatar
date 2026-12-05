@@ -31,8 +31,8 @@ pub enum Error {
     #[error("the size must be between 1 and 2048 pixels")]
     InvalidSize,
 
-    /// The file extension must be 1 to 8 ASCII letters or digits.
-    #[error("the extension must be 1 to 8 ASCII letters or digits")]
+    /// The file extension must be one of the five image formats this crate knows, without the dot.
+    #[error("the extension must be jpg, jpeg, png, gif or webp, without the dot")]
     InvalidExtension,
 
     /// A hash must be 32 (MD5) or 64 (SHA-256) hexadecimal characters.

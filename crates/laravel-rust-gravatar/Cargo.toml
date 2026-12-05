@@ -1,20 +1,33 @@
 [package]
 name = "laravel-rust-gravatar"
-description = "Rust port of creativeorange/gravatar: Gravatar image URLs, configuration groups, existence checks and MiniJinja template helpers for Laravel for Rust. Community package, not affiliated with Laravel."
+description = "Rust port of creativeorange/gravatar: Gravatar image URLs, configuration groups, existence checks and a MiniJinja template function for Laravel for Rust. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/laravel-rust-gravatar"
-readme = "README.md"
 keywords = ["laravel", "gravatar", "avatar", "creativeorange", "minijinja"]
 categories = ["web-programming"]
+readme = "README.md"
+homepage.workspace = true
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["minijinja"]
+## Registers the `gravatar` template function in the framework's MiniJinja engine.
+minijinja = ["laravel-rust/minijinja"]
+
 [dependencies]
+laravel-rust = { workspace = true }
+laravel-rust-gravatar-core = { path = "../core", version = "0.1.0" }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+laravel-rust = { workspace = true, features = ["minijinja"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
