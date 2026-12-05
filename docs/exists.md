@@ -45,7 +45,7 @@ The probe sends Gravatar the hash of the address, not the address itself. The ha
 
 No error message contains the probe URL, because its path holds that hash. The `Debug` output of a `GravatarUrl` shows `<hash>` in place of the hash. `Display`, `as_str()` and `into_string()` show the full URL to whoever asks for it: an application that prints a probe URL or writes it to a log writes the hash there.
 
-The framework's HTTP client records the URL of every request it sends, hash included, in two places of its own: on the `http_client` tracing span it creates for the request, at `info` level, and in a debug log line. Both are on the `laravel::http::client` target. They are how the framework reports any outgoing request, and the probe can't be sent without them: an application that exports that target's spans or enables its debug level writes the hash to its traces or logs.
+The framework's HTTP client records the URL of every request it sends in three fields of its own: the `url` field of the `http_client` tracing span it creates for the request, at `info` level; the span's `url.full` field; and a debug log line. Its redaction hides the query string, because query values can hold secrets: `url.full` keeps the parameter names and replaces each value with `REDACTED`, and the `url` field and the debug line leave the query out. The path is kept in all three, and the path is where the hash is. All three are on the `laravel::http::client` target. They are how the framework reports any outgoing request, and the probe can't be sent without them: an application that exports that target's spans or enables its debug level writes the hash to its traces or logs.
 
 ## Fake it in a test
 

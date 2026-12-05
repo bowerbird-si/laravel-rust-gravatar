@@ -111,7 +111,7 @@ PHP is the oracle: the tests compare the port with fixtures that the PHP package
 
 The probe keeps the configured rating, so `false` means no avatar at that rating: Gravatar answers `404` when the user's image is rated above it.
 
-`exists()` is the one call that talks to Gravatar. It sends the hash of the address, not the address itself: a SHA-256 hash is deterministic, so it can't be reversed, but it matches the hash of the same address anywhere else, such as the one in an image URL your pages already render. The framework's HTTP client also records each request's URL, hash included, on its `info` span and in a debug log line. [Errors and privacy](docs/exists.md#errors-and-privacy) says what reaches which log.
+`exists()` is the one call that talks to Gravatar. It sends the hash of the address, not the address itself: a SHA-256 hash is deterministic, so it can't be reversed, but it matches the hash of the same address anywhere else, such as the one in an image URL your pages already render. The framework's HTTP client records each request on an `info` span and in a debug log line. Both keep the URL's path, hash included; only the query is hidden: the span's `url` field and the debug line leave it out, and the span's `url.full` field replaces each value with `REDACTED`. An error returned by `exists()` holds no URL, while the `Display` output of a `GravatarUrl` shows the whole URL. [Errors and privacy](docs/exists.md#errors-and-privacy) has the details.
 
 ### Settings are typed
 
