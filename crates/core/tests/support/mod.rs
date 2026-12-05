@@ -126,11 +126,9 @@ pub fn php_outcome(step: &Value, php: &Value) -> Value {
         return json!({ "error": code });
     }
     if step["op"] == "exists" {
-        let result = if php["value"].is_i64() && php["value"] != 0 {
-            "true"
-        } else {
-            "false"
-        };
+        // PHP's answer is kept as it was: the `strpos()` offset for a status line containing
+        // "200", and `false` for anything else. A port answers "true", "false" or "error".
+        let result = &php["value"];
         return json!({ "exists": { "url": php["requested_url"], "result": result } });
     }
     if step["op"] == "hash_only" {

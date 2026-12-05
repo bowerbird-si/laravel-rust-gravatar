@@ -1,6 +1,6 @@
 # Migrating from PHP
 
-This page lists each creativeorange/gravatar call and its Rust equivalent, for code moving from PHP.
+This page maps each call of the PHP package `creativeorange/gravatar` to its equivalent in this port.
 
 | PHP | Rust |
 | --- | --- |

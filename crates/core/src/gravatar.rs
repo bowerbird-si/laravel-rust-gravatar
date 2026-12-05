@@ -260,7 +260,7 @@ impl PendingUrl {
         self
     }
 
-    /// Leaves the rating out, so Gravatar shows images of any rating the user set.
+    /// Leaves the rating out, so Gravatar applies its own default rating of `g`.
     pub fn without_maximum_rating(mut self) -> Self {
         self.overrides = self.overrides.without_maximum_rating();
         self

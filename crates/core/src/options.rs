@@ -388,7 +388,7 @@ impl Overrides {
         self
     }
 
-    /// Leaves the rating out, so Gravatar shows images of any rating the user set.
+    /// Leaves the rating out, so Gravatar applies its own default rating of `g`.
     #[must_use]
     pub fn without_maximum_rating(mut self) -> Self {
         self.maximum_rating = Some(None);

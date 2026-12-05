@@ -55,7 +55,8 @@ Both sides are compared in one form:
 - `{"error": "invalid-email" | "unknown-group" | "invalid-fallback" | "invalid-rating" |
   "invalid-size" | "invalid-extension"}`: a rejection. PHP's `InvalidEmailException` and its
   `TypeError` for an unknown group are written this way too.
-- `{"exists": {"url": "…", "result": "true" | "false" | "error"}}`: an `exists()` probe.
+- `{"exists": {"url": "…", "result": …}}`: an `exists()` probe. `result` is PHP's answer as it
+  was, the `strpos()` offset or `false`, and `"true"`, `"false"` or `"error"` for a port.
 - `{"steps": […]}`: a sequence, one entry per step.
 
 ### Differences

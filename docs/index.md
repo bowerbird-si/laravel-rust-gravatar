@@ -1,6 +1,6 @@
 # laravel-rust-gravatar
 
-Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, configuration groups, existence checks and MiniJinja template helpers for Laravel for Rust.
+Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar) for Laravel for Rust: Gravatar image URLs from an email address, named configuration groups, an `exists()` check and a template function.
 
 | If you want to… | Read |
 | --- | --- |
