@@ -94,7 +94,7 @@ PHP is the oracle: the tests compare the port with fixtures that the PHP package
 
 ### The fallback no longer leaks between calls
 
-`gravatar.fallback.sticky-state`. PHP stores the fallback on its singleton as soon as a call sets one, in `fallback()` or in the first `get()`. After a `get()`, `exists()` sent `d=mp` instead of `d=404` and answered `true` for every address. After an `exists()`, `get()` sent `d=404`. A later `fallback()` call replaced or reset the stored value. Here nothing is stored between calls: `gravatar.fallback(Fallback::Retro)` applies only to the URL built from the `PendingUrl` it returns.
+`gravatar.fallback.sticky-state`. PHP stores the fallback on its singleton as soon as a call sets one, in `fallback()` or in the first `get()`. In a sequence of calls with the shipped defaults: after a `get()`, `exists()` sent `d=mp` instead of `d=404`, so an address without an avatar could look present. After an `exists()`, `get()` sent `d=404` instead of the configured image. A later `fallback()` call replaced the stored fallback, or reset it when its value was unknown. Here nothing is stored between calls: `gravatar.fallback(Fallback::Retro)` applies only to the URL built from the `PendingUrl` it returns.
 
 ### A fallback is checked
 
@@ -110,6 +110,8 @@ PHP is the oracle: the tests compare the port with fixtures that the PHP package
 - `gravatar.exists.force-default`: the probe leaves `forcedefault` out. With `forceDefault` on, PHP's probe sent `d=404&forcedefault=y` and got `404` for every address.
 
 The probe keeps the configured rating, so `false` means no avatar at that rating: Gravatar answers `404` when the user's image is rated above it.
+
+`exists()` is the one call that talks to Gravatar. It sends the hash of the address, not the address itself: a SHA-256 hash is deterministic, so it can't be reversed, but it matches the hash of the same address anywhere else, such as the one in an image URL your pages already render. The framework's HTTP client also records each request's URL, hash included, on its `info` span and in a debug log line. [Errors and privacy](docs/exists.md#errors-and-privacy) says what reaches which log.
 
 ### Settings are typed
 

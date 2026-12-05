@@ -41,7 +41,9 @@ The probe follows no redirect and retries nothing. A failed request is an error,
 
 ## Errors and privacy
 
-No error message contains the probe URL, because its path holds the hash of the address. The `Debug` output of a `GravatarUrl` shows `<hash>` in place of the hash.
+The probe sends Gravatar the hash of the address, not the address itself. The hash is deterministic: it is the SHA-256 of the trimmed, lowercased address, the same value as in every image URL for that address. It can't be reversed, but it can be matched to an address that someone already has, by hashing it. [Gravatar's documentation](https://docs.gravatar.com/sdk/images/) describes the flow with a SHA-256 hash of the address, as this package builds it.
+
+No error message contains the probe URL, because its path holds that hash. The `Debug` output of a `GravatarUrl` shows `<hash>` in place of the hash. `Display`, `as_str()` and `into_string()` show the full URL to whoever asks for it: an application that prints a probe URL or writes it to a log writes the hash there.
 
 The framework's HTTP client records the URL of every request it sends, hash included, in two places of its own: on the `http_client` tracing span it creates for the request, at `info` level, and in a debug log line. Both are on the `laravel::http::client` target. They are how the framework reports any outgoing request, and the probe can't be sent without them: an application that exports that target's spans or enables its debug level writes the hash to its traces or logs.
 

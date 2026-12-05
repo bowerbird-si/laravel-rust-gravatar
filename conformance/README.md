@@ -20,7 +20,7 @@ conformance/
 | `cases/urls.json` | `get()` with the default group, named groups and inline arrays: every parameter, default and edge of the query string. |
 | `cases/fallbacks.json` | `fallback()` with every keyword and URL PHP's filter accepts or rejects, and the same values configured instead. |
 | `cases/sequences.json` | Several calls on one `Gravatar` instance, which show PHP's fallback leaking between calls. |
-| `cases/emails.json` | 252 addresses through Laravel's `required|email` rule: structure, quoted local parts, Unicode, length limits, control and format characters. |
+| `cases/emails.json` | 255 addresses through Laravel's `required|email` rule: structure, quoted local parts, Unicode, length limits, control and format characters. |
 | `cases/exists.json` | The real `exists()` with canned answers from `get_headers()`. |
 
 A case names its `op` and what the call takes:

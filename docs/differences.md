@@ -8,7 +8,7 @@ PHP is the oracle: the tests compare the port with fixtures that the PHP package
 
 `gravatar.fallback.sticky-state`
 
-PHP stores the fallback on its singleton, `Creativeorange\Gravatar\Gravatar`, as soon as a call sets one, in `fallback()` or in the first `get()`. From then on the stored value is used, so what happens depends on the order of the calls. With the shipped defaults: after a `get()`, `exists()` sent `d=mp` instead of `d=404` and answered `true` for every address, with or without an avatar. After an `exists()`, `get()` sent `d=404` instead of the configured fallback image. An inline fallback passed to a later `get()` was ignored. A later `fallback()` call replaced the stored fallback, or reset it when its value was unknown, so the next call read the configuration again.
+PHP stores the fallback on its singleton, `Creativeorange\Gravatar\Gravatar`, as soon as a call sets one, in `fallback()` or in the first `get()`. From then on the stored value is used, so what happens depends on the order of the calls. In a sequence of calls with the shipped defaults: after a `get()`, `exists()` sent `d=mp` instead of `d=404`, so an address without an avatar could look present. After an `exists()`, `get()` sent `d=404` instead of the configured fallback image. An inline fallback passed to a later `get()` was ignored. A later `fallback()` call replaced the stored fallback, or reset it when its value was unknown, so the next call read the configuration again.
 
 Here nothing is stored between calls. `gravatar.fallback(Fallback::Retro)` returns a builder for one URL, and the next call starts from the configuration again.
 

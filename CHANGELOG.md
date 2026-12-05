@@ -17,16 +17,19 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   `GRAVATAR_*` environment variables with PHP's shipped defaults, registers the `Gravatar` service and,
   with the default `minijinja` feature, the `gravatar` template function. Named groups are set in code.
 - `Gravatar::exists(email)` sends one `HEAD` request with `d=404`, follows no redirect, waits
-  `GRAVATAR_TIMEOUT` seconds and returns `Result<bool, ExistsError>`. The helpers `url`, `url_in`,
-  `url_with` and `exists` resolve the registered service anywhere in the application.
+  `GRAVATAR_TIMEOUT` seconds and returns `Result<bool, ExistsError>`. The helper `exists` resolves the
+  registered service anywhere in the application; `url`, `url_in` and `url_with` read the
+  configuration there.
 - The PHP oracle in `conformance/`: 404 cases run through `creativeorange/gravatar` 1.0.26 itself,
   with the real `exists()` intercepted so no case touches the network, and `differences.json`
   recording every deliberate difference shared with the Go port.
 
 ### Changed
 
-- PHP's singleton remembered the last `fallback()` and leaked it into later calls, so a later
-  `exists()` answered 200 for every address. Nothing is stored between calls.
+- PHP's singleton remembered the last fallback and leaked it into later calls. With the shipped
+  defaults, in a sequence of calls, a later `exists()` sent `d=mp` instead of `d=404`, so an address
+  without an avatar could look present; a later `fallback()` call replaced or reset the stored value.
+  Nothing is stored between calls.
 - A fallback is validated in configuration as well as in `fallback()`: one of the keywords Gravatar
   documents (PHP's seven, `404`, `initials`, `color`; `mm` is read as `mp`) or an `http`/`https` URL
   with a host, a path and no user information.

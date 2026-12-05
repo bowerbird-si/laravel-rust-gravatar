@@ -229,10 +229,10 @@ tests = [
 
 [[ability]]
 id = "gravatar.fallback.sticky-state"
-upstream = "Gravatar::fallback() and get() store the fallback on the singleton, so it leaks into later calls"
+upstream = "Gravatar::fallback() and get() store the fallback on the singleton, where it depends on the order of the calls and a later fallback() replaces or resets it"
 status = "diverged"
 core = true
-reason = "PHP's singleton keeps the last fallback: after a get(), exists() sends d=mp and answers 200 for every address, and after an exists(), get() sends d=404. Nothing is stored between calls."
+reason = "PHP's singleton keeps the last fallback, so the outcome depends on the order of the calls. With the shipped defaults, after a get(), exists() sends d=mp instead of d=404 and an address without an avatar can look present; after an exists(), get() sends d=404. A later fallback() call replaces or resets the stored value. Nothing is stored between calls."
 tests = [
   "crates/core/tests/conformance.rs::sequences_do_not_leak_state",
   "conformance/cases/sequences.json#seq-get-then-exists-breaks-404",
