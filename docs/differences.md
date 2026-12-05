@@ -8,7 +8,7 @@ PHP is the oracle: the tests compare the port with fixtures that the PHP package
 
 `gravatar.fallback.sticky-state`
 
-PHP stores the fallback on its singleton, `Creativeorange\Gravatar\Gravatar`, as soon as a call sets one, in `fallback()` or in the first `get()`. From then on the stored value is used. After a `get()`, `exists()` sent `d=mp` instead of `d=404` and answered `true` for every address, with or without an avatar. After an `exists()`, `get()` sent `d=404` instead of the configured fallback image. An inline fallback passed to a later `get()` was ignored.
+PHP stores the fallback on its singleton, `Creativeorange\Gravatar\Gravatar`, as soon as a call sets one, in `fallback()` or in the first `get()`. From then on the stored value is used, so what happens depends on the order of the calls. With the shipped defaults: after a `get()`, `exists()` sent `d=mp` instead of `d=404` and answered `true` for every address, with or without an avatar. After an `exists()`, `get()` sent `d=404` instead of the configured fallback image. An inline fallback passed to a later `get()` was ignored. A later `fallback()` call replaced the stored fallback, or reset it when its value was unknown, so the next call read the configuration again.
 
 Here nothing is stored between calls. `gravatar.fallback(Fallback::Retro)` returns a builder for one URL, and the next call starts from the configuration again.
 
@@ -59,7 +59,7 @@ The probe keeps the size, rating, extension and host of the `default` group, as 
 
 An unknown configuration group threw a `TypeError` in PHP. Here it is `Error::UnknownGroup(name)`.
 
-PHP found a group with `config('gravatar.' . $name)`, so any array key worked as a group name: `profile.thumbnail` reached a nested key, and a key with a space in it worked too. Here a group name is a single name of 1 to 64 ASCII letters, digits, `_` or `-`, and not `default`. A name of another shape is `Error::InvalidGroupName` where it is added and `Error::UnknownGroup` where it is looked up.
+PHP found a group with `config('gravatar.' . $name)`, so a key with a space in it worked, and a dotted name reached a nested key. A key with a dot in its own name was unreachable. Here a group name is a single name of 1 to 64 ASCII letters, digits, `_` or `-`, and not `default`. A name of another shape is `Error::InvalidGroupName` where it is added and `Error::UnknownGroup` where it is looked up.
 
 ## Email addresses follow Laravel for Rust's `email` rule
 
@@ -74,6 +74,7 @@ The rule is stricter than PHP for:
 - a NUL byte in the address
 - a local part longer than 64 bytes, which PHP doesn't limit
 - Unicode whitespace such as a no-break space
+- a quoted string glued to an unquoted local part, as in `ab."cd"@example.com`
 
 The rule is more permissive than PHP for:
 

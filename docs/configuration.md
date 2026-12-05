@@ -60,7 +60,7 @@ let _builder = Application::configure()
     });
 ```
 
-A group name is a single name of 1 to 64 ASCII letters, digits, `_` or `-`, and not `default`. PHP resolved any array key as a group, `profile.thumbnail` or `small avatar` included; a name of another shape is `Error::InvalidGroupName`. Add groups in `with_config`: the configuration is fixed once the application has started, and the service and the template function read it then.
+A group name is a single name of 1 to 64 ASCII letters, digits, `_` or `-`, and not `default`. PHP found a group with `config('gravatar.' . $name)`, so a key with a space in it worked and a dotted name reached a nested key; here a name of another shape is `Error::InvalidGroupName`. Add groups in `with_config`: the configuration is fixed once the application has started, and the service and the template function read it then.
 
 Select a group with `gravatar.url_in(email, "thumbnail")`, with `group("thumbnail")` after `with()`, or by name in the template function. See [Building URLs](urls.md#named-groups).
 

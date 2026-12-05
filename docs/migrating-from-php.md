@@ -17,7 +17,7 @@ In the Rust column, `gravatar` is the injected `Gravatar` service and `email` ho
 | `'maximumRating' => 'pg'` | `GRAVATAR_MAXIMUM_RATING=pg` |
 | `'forceDefault' => true` | `GRAVATAR_FORCE_DEFAULT=true` |
 | `'forceExtension' => 'jpg'` | `GRAVATAR_FORCE_EXTENSION=jpg` |
-| `'small-secure' => ['size' => 30, 'secure' => true]` | `GravatarConfig::group("small-secure", Overrides::new().size(Size::new(30)?).secure(true))` in `with_config`. A group name is one word of letters, digits, `_` or `-`; see [Named groups](configuration.md#named-groups) |
+| `'small-secure' => ['size' => 30, 'secure' => true]` | `config.section_mut::<GravatarConfig>().group("small-secure", overrides)` in `with_config`, where `overrides` is an `Overrides` built beforehand. A group name is one word of letters, digits, `_` or `-`; see [Named groups](configuration.md#named-groups) |
 
 ## Building URLs
 

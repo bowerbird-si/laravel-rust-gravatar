@@ -25,7 +25,7 @@ must use the same ability ids.
 
 ## Consequences
 
-- Coverage is covered rows over all rows: 16 of 32 (50%), although most of the 399 cases match PHP exactly.
+- Coverage is covered rows over all rows: 16 of 32 (50%), although most of the 404 cases match PHP exactly.
 - The Go port pins a commit of this repository and mirrors the 31 ids; its own email rule's results
   are recorded under `go`.
 - The agent that writes a new PHP case adds an entry to `differences.json` when a port differs, and
