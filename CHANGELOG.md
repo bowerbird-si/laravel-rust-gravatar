@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
 ### Added
 
 - The package scaffold.
@@ -23,6 +25,10 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - The PHP oracle in `conformance/`: 404 cases run through `creativeorange/gravatar` 1.0.26 itself,
   with the real `exists()` intercepted so no case touches the network, and `differences.json`
   recording every deliberate difference shared with the Go port.
+- record the exists, keyword and hash cases for both ports
+- add the Laravel service provider, service and template function
+- add laravel-rust-gravatar-core
+- add the PHP oracle and its fixtures
 
 ### Changed
 
@@ -45,3 +51,9 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - A URL without query parameters has no trailing `?`.
 - An unknown configuration group is `Error::UnknownGroup` instead of a PHP `TypeError`.
 - `exists()` sends `HEAD` with `d=404` and without `forcedefault`; `200` is `true`, `404` is `false`.
+- URL helpers read the configuration and need no await
+
+### Fixed
+
+- keep group names out of errors and test a dotted name where it is looked up
+- close the fallback keyword list and keep hashes out of diagnostics
