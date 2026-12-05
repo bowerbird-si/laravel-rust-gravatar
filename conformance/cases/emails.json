@@ -1513,6 +1513,24 @@
       "description": "A 58-character CJK label is 64 bytes as punycode.",
       "op": "get",
       "email": "a@日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日.jp"
+    },
+    {
+      "id": "email-invalid-quoted-after-atom",
+      "description": "A quoted string glued to an unquoted atom is invalid.",
+      "op": "get",
+      "email": "ab\"cd\"@example.com"
+    },
+    {
+      "id": "email-invalid-quoted-in-dot-atom",
+      "description": "A quoted string glued to a dotted atom is invalid.",
+      "op": "get",
+      "email": "a.b\"c\"@example.com"
+    },
+    {
+      "id": "email-php-accepts-quoted-after-dot",
+      "description": "A quoted string that follows a dot is valid for egulias.",
+      "op": "get",
+      "email": "ab.\"cd\"@example.com"
     }
   ]
 }

@@ -301,6 +301,16 @@
       "op": "fallback_get",
       "email": "a@example.com",
       "fallback": "bogus"
+    },
+    {
+      "id": "fallback-fluent-beats-inline",
+      "description": "fallback() runs before get() reads its array, and the stored fallback wins: the inline fallback is ignored.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "retro",
+      "inline": {
+        "fallback": "blank"
+      }
     }
   ]
 }

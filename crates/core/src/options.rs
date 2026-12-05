@@ -15,7 +15,8 @@ pub const MAX_SIZE: u16 = 2048;
 
 /// The width and height of the square image, from 1 to [`MAX_SIZE`] pixels. PHP: `size`.
 ///
-/// PHP sends any integer. Gravatar serves 1 to 2048 pixels, so that is what this type holds; to
+/// PHP sends any integer other than 0. Gravatar serves 1 to 2048 pixels, so that is what this type
+/// holds; to
 /// leave the size out, don't set it.
 ///
 /// ```
@@ -767,6 +768,14 @@ mod tests {
             groups.insert("with space", Overrides::new()),
             Err(Error::InvalidGroupName("with space".into()))
         );
+        // A dotted name would reach into a nested key in PHP; here it is one name or nothing.
+        for name in ["profile.thumbnail", "literal.dot", ".hidden", "a..b"] {
+            assert_eq!(
+                groups.insert(name, Overrides::new()),
+                Err(Error::InvalidGroupName(name.into())),
+                "{name}"
+            );
+        }
         assert_eq!(groups.names().collect::<Vec<_>>(), ["small-secure"]);
     }
 

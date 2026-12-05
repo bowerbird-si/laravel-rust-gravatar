@@ -204,7 +204,7 @@ mod tests {
             ),
             (
                 "{{ gravatar('someone@example.com', group='missing') }}",
-                "no Gravatar configuration group is named `missing`",
+                "no Gravatar configuration group has that name",
             ),
             (
                 "{{ gravatar('Jane <jane@example.com>') }}",

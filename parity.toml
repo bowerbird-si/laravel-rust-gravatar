@@ -27,7 +27,7 @@ hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
 # Cases across urls.json, fallbacks.json, sequences.json, emails.json and exists.json.
-count = 399
+count = 404
 source = "self"
 
 [parity]
@@ -64,14 +64,15 @@ tests = [
 
 [[ability]]
 id = "gravatar.get.group.names"
-upstream = "PHP resolves any array key of config/gravatar.php as a group, one with a space or a dot included"
+upstream = "PHP finds a group with config('gravatar.' . $name): a key with a space in it works, and a dotted name reaches a nested key"
 status = "diverged"
-reason = "PHP finds a group with config('gravatar.' . $name), so any key works, a nested one such as profile.thumbnail too. A group name here is a single name of 1 to 64 ASCII letters, digits, `_` or `-`, and not default: Error::InvalidGroupName where it is added, and Error::UnknownGroup where it is looked up."
+reason = "PHP finds a group with config('gravatar.' . $name), so a key with a space in it works and a dotted name reaches into a nested key. A group name here is a single name of 1 to 64 ASCII letters, digits, `_` or `-`, and not default: Error::InvalidGroupName where it is added, and Error::UnknownGroup where it is looked up."
 tests = [
   "crates/core/src/options.rs::groups_reject_bad_names",
   "crates/core/tests/conformance.rs::group_names_follow_one_rule",
   "conformance/cases/urls.json#url-group-name-with-space",
   "conformance/cases/urls.json#url-group-dotted-name",
+  "conformance/cases/urls.json#url-group-literal-dotted-key",
 ]
 
 [[ability]]
@@ -335,12 +336,14 @@ tests = [
   "conformance/cases/emails.json#email-php-accepts-domain-literal-ipv4",
   "conformance/cases/emails.json#email-php-accepts-local-65-bytes",
   "conformance/cases/emails.json#email-egulias-417-63-then-63",
+  "conformance/cases/emails.json#email-invalid-quoted-after-atom",
+  "conformance/cases/emails.json#email-php-accepts-quoted-after-dot",
   "conformance/cases/emails.json#email-valid-plus-tag",
 ]
 
 [[ability]]
 id = "gravatar.config.size.range"
-upstream = "PHP sends any integer as the size, negative or above 2048"
+upstream = "PHP sends any integer other than 0 as the size, negative or above 2048"
 status = "diverged"
 reason = "Gravatar serves 1 to 2048 pixels. A size outside that range is Error::InvalidSize instead of a URL Gravatar can't honour."
 tests = [

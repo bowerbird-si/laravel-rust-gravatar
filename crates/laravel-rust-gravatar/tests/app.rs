@@ -150,7 +150,7 @@ async fn named_groups_are_set_in_code_and_layered_over_the_defaults(_app: Applic
     assert_eq!(url(SOMEONE).unwrap(), DEFAULT_URL);
     assert_eq!(
         url_in(SOMEONE, "missing").unwrap_err().to_string(),
-        "no Gravatar configuration group is named `missing`"
+        "no Gravatar configuration group has that name"
     );
 }
 

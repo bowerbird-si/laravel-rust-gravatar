@@ -851,6 +851,18 @@
         }
       },
       "group": "profile.thumbnail"
+    },
+    {
+      "id": "url-group-literal-dotted-key",
+      "description": "A key with a dot in its name is not reachable: config('gravatar.literal.dot') looks for a nested key, so PHP throws TypeError.",
+      "op": "get",
+      "email": "a@example.com",
+      "config": {
+        "literal.dot": {
+          "size": 50
+        }
+      },
+      "group": "literal.dot"
     }
   ]
 }

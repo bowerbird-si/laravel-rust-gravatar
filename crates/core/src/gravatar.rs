@@ -147,8 +147,8 @@ impl Gravatar {
     }
 
     /// The URL `exists()` requests: the `default` group with `d=404` and without `forcedefault`, so
-    /// Gravatar answers `404 Not Found` for an address without an avatar. The size, rating,
-    /// extension and host stay, as in PHP.
+    /// Gravatar answers `404 Not Found` when it has no avatar for the address at the configured
+    /// rating. The size, rating, extension and host stay, as in PHP.
     ///
     /// # Errors
     ///
@@ -340,7 +340,9 @@ impl PendingUrl {
 }
 
 /// Turns the status of an `exists()` probe into an answer: `200` means the address has an avatar
-/// and `404` means it has none. Any other status is `None`: Gravatar answers nothing else for a
+/// and `404` means it has none at the probe's rating: the probe keeps the configured rating, and
+/// Gravatar answers `404` when the user's image is rated above it. Any other status is `None`:
+/// Gravatar answers nothing else for a
 /// well-formed probe, and a redirect, an error or a rate limit isn't an answer.
 ///
 /// PHP searched for the text `200` anywhere in the first status line, so a `5200` counted as found.

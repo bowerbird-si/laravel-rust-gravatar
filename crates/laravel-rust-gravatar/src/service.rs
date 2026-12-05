@@ -119,7 +119,8 @@ impl Gravatar {
     ///
     /// The service sends one `HEAD` request to the probe URL, which carries `d=404`, follows no
     /// redirect and waits [`timeout`](Gravatar::timeout). `200` means the address has an avatar
-    /// and `404` means it has none.
+    /// and `404` means it has none at the configured rating: the probe keeps that rating, and
+    /// Gravatar answers `404` when the user's image is rated above it.
     ///
     /// # Errors
     ///
@@ -178,7 +179,7 @@ pub enum ExistsError {
     Unreachable(String),
 
     /// Gravatar answered with a status other than `200` and `404`, a redirect or a rate limit for
-    /// example. PHP called every status but one containing `200` "no avatar".
+    /// example. PHP called every status but one containing `200` "no avatar", whatever the cause.
     #[error("Gravatar answered with HTTP {0} instead of 200 or 404")]
     UnexpectedStatus(u16),
 }

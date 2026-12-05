@@ -188,7 +188,7 @@ fn overrides(values: &Value) -> Result<core::Overrides, Outcome> {
                 out = match value {
                     Value::Null => out.without_size(),
                     Value::Number(number) => {
-                        // PHP sends any integer; floats and strings leave `s` out.
+                        // PHP sends any integer other than 0; floats and strings leave `s` out.
                         if number.as_u64() == Some(0) {
                             out.without_size()
                         } else if let Some(pixels) = number.as_i64().and_then(|n| u16::try_from(n).ok()) {
@@ -297,17 +297,19 @@ pub fn run(step: &Value, gravatar: &core::Gravatar) -> Result<Outcome, Outcome> 
                 (Some(Value::String(fallback)), None, None) => gravatar
                     .fallback(core::Fallback::parse(fallback).map_err(code_of)?)
                     .url(&email),
-                // Everything else layers on `with()`, as PHP layers its array over the group.
+                // Everything else layers on `with()`: the group, then the inline array, then the fluent
+                // fallback. PHP runs fallback() before get() reads its array, so a valid fluent
+                // fallback wins over an inline one; applying it last says the same here.
                 (_, group, inline) => {
                     let mut pending = gravatar.with();
-                    if let Some(Value::String(fallback)) = step.get("fallback") {
-                        pending = pending.fallback(core::Fallback::parse(fallback).map_err(code_of)?);
-                    }
                     if let Some(group @ Value::String(_)) = group {
                         pending = pending.group(must(group.as_str(), "group"));
                     }
                     if let Some(inline) = inline {
                         pending = pending.overrides(overrides(inline)?);
+                    }
+                    if let Some(Value::String(fallback)) = step.get("fallback") {
+                        pending = pending.fallback(core::Fallback::parse(fallback).map_err(code_of)?);
                     }
                     pending.url(&email)
                 }
@@ -362,15 +364,6 @@ fn normalize_outcomes(step: &Value, php: Value, port: Outcome) -> (Value, Value)
     (php, port.to_json())
 }
 
-/// A configuration group name this crate accepts: 1 to 64 ASCII letters, digits, `_` or `-`.
-fn is_group_name(name: &str) -> bool {
-    !name.is_empty()
-        && name.len() <= 64
-        && name
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
-}
-
 /// PHP's recorded result of a case, in the vocabulary.
 fn php_outcome_for_case(group: &str, case: &Value) -> Value {
     if group == "sequences" {
@@ -384,18 +377,6 @@ fn php_outcome_for_case(group: &str, case: &Value) -> Value {
 pub fn compare(group: &str, case: &Value) -> (Value, Value) {
     let replace_all = case["input"]["replace_config"] == true;
     let config = case.get("config").or_else(|| case["input"].get("config"));
-    // PHP resolves any array key as a group. A name this crate refuses can't be defined, so the
-    // case records that answer when PHP did resolve it.
-    if let Some(group) = case["input"]["group"].as_str()
-        && group != "default"
-        && !is_group_name(group)
-        && case["php"]["ok"] == true
-    {
-        return (
-            php_outcome(&case["input"], &case["php"]),
-            Outcome::Error("invalid-group-name").to_json(),
-        );
-    }
     let gravatar = match harness(config, replace_all) {
         Ok(gravatar) => gravatar,
         Err(outcome) => return (php_outcome_for_case(group, case), outcome.to_json()),

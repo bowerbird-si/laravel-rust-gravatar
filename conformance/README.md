@@ -69,8 +69,9 @@ promised result, and that every other case matches PHP.
 
 A value PHP treats as absent (`null`, `false`, `0`, `""`) is run as the parameter left out, which is
 how the typed API says the same thing. Any other value goes through this crate's own parser, so its
-error is the recorded result. A group whose name this crate refuses is recorded as
-`invalid-group-name` when PHP resolved it.
+error is the recorded result. When a fixture's configuration holds a group
+whose name this crate refuses, the case records `invalid-group-name`: the configuration can't be
+written.
 
 ### The count
 
