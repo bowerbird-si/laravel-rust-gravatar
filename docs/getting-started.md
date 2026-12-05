@@ -5,8 +5,10 @@ This page adds the package to an application, registers its service provider and
 ## Install
 
 ```sh
-cargo add laravel-rust-gravatar
+cargo add laravel-rust-gravatar@0.1
 ```
+
+This adds `laravel-rust-gravatar = "0.1"` to `Cargo.toml`.
 
 ## Register the provider
 
