@@ -31,8 +31,8 @@ count = 396
 source = "self"
 
 [parity]
-level = "partial"
-verified = 2026-12-04
+level = "full"
+verified = 2026-12-05
 
 # One row per upstream ability, and one per PHP behaviour the ports deliberately don't reproduce.
 # `tests` name a test function and the conformance cases it runs (see conformance/README.md).
@@ -109,6 +109,8 @@ status = "covered"
 core = true
 tests = [
   "crates/core/tests/conformance.rs::exists_probe_matches_php",
+  "crates/laravel-rust-gravatar/tests/exists.rs::exists_sends_one_head_request_with_d_404",
+  "crates/laravel-rust-gravatar/tests/exists.rs::exists_is_false_on_404",
   "conformance/cases/exists.json#exists-200-ok",
   "conformance/cases/exists.json#exists-404-not-found",
 ]
@@ -201,8 +203,13 @@ tests = [
 [[ability]]
 id = "laravel.facade"
 upstream = "Facades\\Gravatar: get, fallback and exists from anywhere"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-gravatar/tests/app.rs::helpers_build_urls_with_changes_of_their_own",
+  "crates/laravel-rust-gravatar/tests/app.rs::helpers_read_named_groups_from_the_configuration",
+  "crates/laravel-rust-gravatar/tests/exists.rs::the_exists_helper_matches_the_service",
+]
 
 # ------------------------------------------------------------------------------------------------ dress
 # Diverged: a deliberate, documented difference. Every case is in conformance/fixtures/differences.json.
@@ -244,7 +251,7 @@ id = "gravatar.fallback.url.scheme"
 upstream = "filter_var(FILTER_VALIDATE_URL) accepts any scheme, user information and malformed URLs"
 status = "diverged"
 core = true
-reason = "PHP accepted javascript:, file:, ftp: and a `mailto` URL URLs, embedded credentials and malformed escapes as fallback images. A fallback URL is http or https with a host, a path and no user information here, because that is all Gravatar can fetch."
+reason = "PHP's URL filter accepted fallback URLs with any scheme, javascript: and file: included, and with embedded credentials or malformed escapes. A fallback URL is http or https with a host, a path and no user information here, because that is all Gravatar can fetch."
 tests = [
   "crates/core/tests/conformance.rs::unsafe_fallback_urls_are_rejected",
   "conformance/cases/fallbacks.json#fallback-fluent-url-javascript-scheme-php-accepts",
@@ -271,6 +278,9 @@ status = "diverged"
 core = true
 reason = "A failed request and a redirect answered false, the same as an address without an avatar. exists() sends HEAD with a timeout, follows no redirect and returns an error for both here."
 tests = [
+  "crates/laravel-rust-gravatar/tests/exists.rs::exists_reports_a_failed_request_and_names_no_hash",
+  "crates/laravel-rust-gravatar/src/service.rs::service::tests::probe_reads_the_status_and_follows_no_redirect",
+  "crates/laravel-rust-gravatar/src/service.rs::service::tests::probe_times_out",
   "crates/core/tests/conformance.rs::exists_errors_instead_of_following_redirects_or_guessing",
   "conformance/cases/exists.json#exists-network-failure-false",
   "conformance/cases/exists.json#exists-302-then-200",
@@ -282,6 +292,7 @@ upstream = "Gravatar::exists() keeps forceDefault, so the probe sends d=404&forc
 status = "diverged"
 reason = "With forceDefault on, PHP's probe always got 404 and exists() was false for every address. The probe leaves forcedefault out here."
 tests = [
+  "crates/laravel-rust-gravatar/tests/exists.rs::exists_drops_forcedefault_from_the_probe",
   "crates/core/tests/conformance.rs::exists_drops_forcedefault",
   "conformance/cases/exists.json#exists-force-default-bug",
 ]
@@ -293,6 +304,7 @@ status = "diverged"
 core = true
 reason = "strpos() made a 5200 status count as found and every other status as not found. Only 200 is true and only 404 is false here; other statuses are errors."
 tests = [
+  "crates/laravel-rust-gravatar/tests/exists.rs::exists_reports_other_statuses",
   "crates/core/tests/conformance.rs::exists_matches_the_status_exactly",
   "conformance/cases/exists.json#exists-5200-substring-quirk",
   "conformance/cases/exists.json#exists-500-server-error",
@@ -360,13 +372,21 @@ tests = [
 [[ability]]
 id = "gravatar.config.bool-truthiness"
 upstream = "PHP enables secure and forceDefault only for the literal true: 1 and 'true' are ignored"
-status = "planned"
+status = "diverged"
+reason = "In PHP only the literal true turned secure or forceDefault on, so a configured 1 did nothing. The environment variables are booleans as the framework reads them, so 1, on, yes and true turn the setting on."
 tests = [
+  "crates/laravel-rust-gravatar/tests/app.rs::truthy_values_turn_secure_and_force_default_on",
   "conformance/cases/urls.json#url-secure-string-true",
 ]
 
 [[ability]]
 id = "laravel.provider"
 upstream = "GravatarServiceProvider: mergeConfigFrom, the singleton, vendor:publish, Composer discovery"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Laravel for Rust has no package discovery and no published config files: the application registers GravatarServiceProvider itself and configures the package with GRAVATAR_ environment variables and the gravatar configuration section. The service is registered as in PHP; boot() publishes nothing."
+tests = [
+  "crates/laravel-rust-gravatar/tests/app.rs::the_provider_registers_phps_default_settings",
+  "crates/laravel-rust-gravatar/tests/app.rs::an_invalid_value_stops_the_application",
+  "crates/laravel-rust-gravatar/tests/app.rs::the_template_function_is_registered_and_escaped",
+]

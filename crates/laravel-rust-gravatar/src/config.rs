@@ -275,6 +275,35 @@ mod tests {
     }
 
     #[test]
+    fn blank_values_count_as_unset_and_keep_the_defaults() {
+        // The framework reads `null`, `empty`, `(null)` and `(empty)` as no value, and so does an
+        // empty string: PHP's shipped settings apply, not "leave the setting out". `none` is the
+        // word that leaves it out.
+        for blank in ["", "null", "(empty)"] {
+            let env = Env::from_iter([
+                ("GRAVATAR_SIZE", blank),
+                ("GRAVATAR_FALLBACK", blank),
+                ("GRAVATAR_MAXIMUM_RATING", blank),
+                ("GRAVATAR_FORCE_EXTENSION", blank),
+            ]);
+            let config = GravatarConfig::from_env(&env);
+            assert_eq!(config.size, Options::php_defaults().size, "{blank:?}");
+            assert_eq!(config.fallback, Options::php_defaults().fallback, "{blank:?}");
+            assert_eq!(
+                config.maximum_rating,
+                Options::php_defaults().maximum_rating,
+                "{blank:?}"
+            );
+            assert_eq!(
+                config.force_extension,
+                Options::php_defaults().force_extension,
+                "{blank:?}"
+            );
+            assert!(env.validate().is_ok(), "{blank:?}");
+        }
+    }
+
+    #[test]
     fn invalid_values_are_recorded() {
         for (name, value) in [
             ("GRAVATAR_SIZE", "3000"),

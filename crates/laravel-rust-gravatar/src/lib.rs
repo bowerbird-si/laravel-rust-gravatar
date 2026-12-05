@@ -45,8 +45,9 @@
 //!
 //! # Use
 //!
-//! Inject the [`Gravatar`] service, or call the helpers in this crate's root, which resolve the
-//! registered service from anywhere inside the application:
+//! Inject the [`Gravatar`] service, or call the helpers in this crate's root from anywhere inside
+//! the application. `url`, `url_in` and `url_with` read the `gravatar` configuration, as the template
+//! function does; `exists` uses the registered service:
 //!
 //! ```
 //! use laravel::container::Inject;
@@ -62,10 +63,12 @@
 //!     Ok(gravatar.exists(email).await?)
 //! }
 //!
-//! async fn from_anywhere(email: &str) -> laravel::Result<String> {
+//! fn from_anywhere(email: &str) -> laravel::Result<String> {
 //!     // PHP: Gravatar::get($email) and Gravatar::fallback('retro')->get($email)
-//!     let url = laravel_rust_gravatar::url(email).await?;
-//!     let retro = laravel_rust_gravatar::url_with(email, |pending| pending.fallback(laravel_rust_gravatar::Fallback::Retro)).await?;
+//!     let url = laravel_rust_gravatar::url(email)?;
+//!     let retro = laravel_rust_gravatar::url_with(email, |pending| {
+//!         pending.fallback(laravel_rust_gravatar::Fallback::Retro)
+//!     })?;
 //!     # let _ = retro;
 //!     Ok(url.into_string())
 //! }
@@ -90,8 +93,6 @@ mod service;
 #[cfg(feature = "minijinja")]
 mod views;
 
-use laravel::container::Inject;
-
 pub use crate::config::{GravatarConfig, InvalidTimeout, Timeout};
 pub use crate::provider::GravatarServiceProvider;
 pub use crate::service::{ExistsError, Gravatar};
@@ -103,66 +104,68 @@ pub use laravel_rust_gravatar_core::{
     Size,
 };
 
-/// The URL for an email address under the `default` group, as the registered [`Gravatar`] builds
-/// it. PHP: `Gravatar::get($email)`.
+/// The URL builder the `gravatar` configuration describes: what the helpers and the template
+/// function build URLs with. The application must be running with
+/// [`GravatarServiceProvider`](crate::GravatarServiceProvider) registered.
+fn builder() -> core::Gravatar {
+    let config = laravel::config();
+    config.section::<GravatarConfig>().core()
+}
+
+/// The URL for an email address under the `default` group. PHP: `Gravatar::get($email)`.
+///
+/// Reads the application's `gravatar` configuration from anywhere inside the application, as the
+/// template function does. In a handler, injecting [`Gravatar`] gives the same URLs.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidEmail`] when the address isn't valid, or the framework's error when no
-/// application is running or the [`GravatarServiceProvider`] isn't registered.
-pub async fn url(email: &str) -> laravel::Result<GravatarUrl> {
-    Ok(service().await?.url(email)?)
+/// [`Error::InvalidEmail`] when the address isn't valid.
+pub fn url(email: &str) -> Result<GravatarUrl, Error> {
+    builder().url(email)
 }
 
 /// The URL for an email address under a named configuration group. PHP: `Gravatar::get($email, $group)`.
 ///
 /// # Errors
 ///
-/// As [`url`], and [`Error::UnknownGroup`] when no group has that name.
-pub async fn url_in(email: &str, group: &str) -> laravel::Result<GravatarUrl> {
-    Ok(service().await?.url_in(email, group)?)
+/// [`Error::InvalidEmail`] when the address isn't valid, then [`Error::UnknownGroup`] when no group
+/// has that name.
+pub fn url_in(email: &str, group: &str) -> Result<GravatarUrl, Error> {
+    builder().url_in(email, group)
 }
 
 /// The URL for an email address with changes of its own. PHP: the array passed to
 /// `Gravatar::get($email, [...])`, or `Gravatar::fallback(...)->get($email)`.
 ///
 /// ```
-/// # async fn example(email: &str) -> laravel::Result<String> {
+/// # fn example(email: &str) -> Result<(), laravel_rust_gravatar::Error> {
 /// use laravel_rust_gravatar::{Fallback, Size};
 ///
 /// let size = Size::new(200)?;
 /// let url = laravel_rust_gravatar::url_with(email, |pending| {
 ///     pending.group("thumbnail").fallback(Fallback::Retro).size(size)
-/// })
-/// .await?;
+/// })?;
 /// # let _ = url;
-/// # Ok(String::new())
+/// # Ok(())
 /// # }
 /// ```
 ///
 /// # Errors
 ///
-/// As [`url`].
-pub async fn url_with(
-    email: &str,
-    customise: impl FnOnce(PendingUrl) -> PendingUrl,
-) -> laravel::Result<GravatarUrl> {
-    let service = service().await?;
-    Ok(customise(service.with()).url(email)?)
+/// [`Error::InvalidEmail`] when the address isn't valid, then [`Error::UnknownGroup`] when the
+/// pending URL names a group that doesn't exist.
+pub fn url_with(email: &str, customise: impl FnOnce(PendingUrl) -> PendingUrl) -> Result<GravatarUrl, Error> {
+    customise(builder().with()).url(email)
 }
 
 /// Whether Gravatar has an avatar for an email address. PHP: `Gravatar::exists($email)`.
-/// See [`Gravatar::exists`].
+/// Uses the registered [`Gravatar`] service, so an application that replaces it changes what the
+/// helper asks. See [`Gravatar::exists`].
 ///
 /// # Errors
 ///
 /// [`ExistsError`] when the address isn't valid or Gravatar gives no answer, or the framework's
 /// error when no application is running or the [`GravatarServiceProvider`] isn't registered.
 pub async fn exists(email: &str) -> laravel::Result<bool> {
-    Ok(service().await?.exists(email).await?)
-}
-
-/// The registered service; an application must be running with the provider registered.
-async fn service() -> laravel::Result<Inject<Gravatar>> {
-    laravel::resolve::<Gravatar>().await
+    Ok(laravel::resolve::<Gravatar>().await?.exists(email).await?)
 }

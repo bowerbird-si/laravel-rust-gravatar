@@ -8,9 +8,12 @@
 )]
 
 use laravel::Application;
+use laravel::http::client;
 use laravel::view::{data, view};
+use laravel_rust_gravatar as adapter;
 use laravel_rust_gravatar::{
-    Fallback, Gravatar, GravatarConfig, Groups, Overrides, Rating, Size, Timeout, url, url_in, url_with,
+    Error, Fallback, Gravatar, GravatarConfig, Groups, Overrides, Rating, Size, Timeout, url, url_in,
+    url_with,
 };
 use serde_json::json;
 
@@ -71,13 +74,13 @@ async fn the_provider_registers_phps_default_settings(_app: Application) {
     let gravatar = laravel::resolve::<Gravatar>().await.unwrap();
     assert_eq!(gravatar.url(SOMEONE).unwrap(), DEFAULT_URL);
     assert_eq!(gravatar.timeout(), Timeout::DEFAULT);
-    assert_eq!(url(SOMEONE).await.unwrap(), DEFAULT_URL);
+    assert_eq!(url(SOMEONE).unwrap(), DEFAULT_URL);
 }
 
 #[laravel::test(app = every_setting)]
 async fn environment_variables_set_every_setting(_app: Application) {
     assert_eq!(
-        url(SOMEONE).await.unwrap().as_str(),
+        url(SOMEONE).unwrap().as_str(),
         format!("https://secure.gravatar.com/avatar/{HASH}.png?s=200&d=retro&r=pg&forcedefault=y")
     );
     assert_eq!(
@@ -89,7 +92,7 @@ async fn environment_variables_set_every_setting(_app: Application) {
 #[laravel::test(app = nothing_optional)]
 async fn none_off_and_zero_leave_settings_out(_app: Application) {
     assert_eq!(
-        url(SOMEONE).await.unwrap(),
+        url(SOMEONE).unwrap(),
         format!("https://www.gravatar.com/avatar/{HASH}")
     );
 }
@@ -99,7 +102,7 @@ async fn truthy_values_turn_secure_and_force_default_on(_app: Application) {
     // PHP enables both only for the literal `true` and ignored `1`; a boolean environment
     // variable reads as the framework reads every boolean.
     assert_eq!(
-        url(SOMEONE).await.unwrap(),
+        url(SOMEONE).unwrap(),
         format!("https://secure.gravatar.com/avatar/{HASH}.jpg?s=80&d=mp&r=g&forcedefault=y")
     );
 }
@@ -136,17 +139,17 @@ fn an_invalid_value_stops_the_application() {
 #[laravel::test(app = app_with_groups)]
 async fn named_groups_are_set_in_code_and_layered_over_the_defaults(_app: Application) {
     assert_eq!(
-        url_in(SOMEONE, "thumbnail").await.unwrap(),
+        url_in(SOMEONE, "thumbnail").unwrap(),
         format!("https://secure.gravatar.com/avatar/{HASH}.jpg?s=48&d=identicon&r=g")
     );
     assert_eq!(
-        url_in(SOMEONE, "bare").await.unwrap(),
+        url_in(SOMEONE, "bare").unwrap(),
         format!("https://www.gravatar.com/avatar/{HASH}?s=80&r=g")
     );
     // The default group is untouched.
-    assert_eq!(url(SOMEONE).await.unwrap(), DEFAULT_URL);
+    assert_eq!(url(SOMEONE).unwrap(), DEFAULT_URL);
     assert_eq!(
-        url_in(SOMEONE, "missing").await.unwrap_err().to_string(),
+        url_in(SOMEONE, "missing").unwrap_err().to_string(),
         "no Gravatar configuration group is named `missing`"
     );
 }
@@ -176,27 +179,39 @@ fn app_with_groups() -> Application {
 async fn helpers_build_urls_with_changes_of_their_own(_app: Application) {
     let retro = url_with(SOMEONE, |pending| {
         pending.fallback(Fallback::Retro).size(Size::new(200).unwrap())
-    })
-    .await;
+    });
     assert_eq!(
         retro.unwrap(),
         format!("https://www.gravatar.com/avatar/{HASH}.jpg?s=200&d=retro&r=g")
     );
     // Nothing of the call above reaches the next URL.
-    assert_eq!(url(SOMEONE).await.unwrap(), DEFAULT_URL);
-    assert_eq!(url_in(SOMEONE, "default").await.unwrap(), DEFAULT_URL);
-    let error = url("Jane <jane@example.com>").await.unwrap_err();
+    assert_eq!(url(SOMEONE).unwrap(), DEFAULT_URL);
+    assert_eq!(url_in(SOMEONE, "default").unwrap(), DEFAULT_URL);
+    let error = url("Jane <jane@example.com>").unwrap_err();
     assert!(error.to_string().contains("Please specify a valid email address"));
     assert!(!error.to_string().contains("jane"));
+    assert_eq!(
+        url_in(SOMEONE, "missing").unwrap_err(),
+        Error::UnknownGroup("missing".into())
+    );
+}
+
+#[laravel::test(app = app_with_groups)]
+async fn helpers_read_named_groups_from_the_configuration(_app: Application) {
+    assert_eq!(
+        url_in(SOMEONE, "thumbnail").unwrap(),
+        format!("https://secure.gravatar.com/avatar/{HASH}.jpg?s=48&d=identicon&r=g")
+    );
 }
 
 #[laravel::test(app = replaced)]
-async fn helpers_resolve_the_registered_service(_app: Application) {
-    // An application that replaces the binding changes what the helpers build.
-    assert_eq!(
-        url(SOMEONE).await.unwrap(),
-        format!("https://www.gravatar.com/avatar/{HASH}.jpg?s=999&d=blank&r=g")
-    );
+async fn the_exists_helper_uses_the_registered_service(_app: Application) {
+    // An application that replaces the binding changes what `exists` asks; the URL helpers and
+    // the template function read the configuration.
+    let http = client::fake().with("*", 200).prevent_stray_requests();
+    assert_eq!(url(SOMEONE).unwrap(), DEFAULT_URL);
+    assert!(adapter::exists(SOMEONE).await.unwrap());
+    http.assert_sent(|request| request.url().contains("s=999&d=404"));
 }
 
 fn replaced() -> Application {

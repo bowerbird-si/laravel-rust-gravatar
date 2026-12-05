@@ -95,6 +95,15 @@ impl Gravatar {
         self.core.url_for_hash(hash)
     }
 
+    /// The URL `exists()` requests, without sending it: `d=404` and no `forcedefault`.
+    ///
+    /// # Errors
+    ///
+    /// [`core::Error::InvalidEmail`] when the address isn't valid.
+    pub fn exists_url(&self, email: &str) -> Result<GravatarUrl, core::Error> {
+        self.core.exists_url(email)
+    }
+
     /// Starts a URL with changes of its own. PHP: the array passed to `Gravatar::get($email, [...])`.
     pub fn with(&self) -> PendingUrl {
         self.core.with()
