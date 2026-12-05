@@ -2,5 +2,59 @@
 
 This page maps each call of the PHP package `creativeorange/gravatar` to its equivalent in this port.
 
+In the Rust column, `gravatar` is the injected `Gravatar` service and `email` holds the address. `?` stands for your error handling: building a URL returns `laravel_rust_gravatar::Error`, and `exists()` returns `ExistsError`.
+
+## Installation and configuration
+
 | PHP | Rust |
 | --- | --- |
+| `composer require creativeorange/gravatar` | `cargo add laravel-rust-gravatar` |
+| Package discovery registers the provider | `providers.add(GravatarServiceProvider)` in `src/app.rs` |
+| `php artisan vendor:publish` and `config/gravatar.php` | Environment variables and the `gravatar` configuration section; see [Configuration](configuration.md) |
+| `'size' => 80` in the `default` group | `GRAVATAR_SIZE=80` |
+| `'fallback' => 'mp'` | `GRAVATAR_FALLBACK=mp` |
+| `'secure' => true` | `GRAVATAR_SECURE=true` |
+| `'maximumRating' => 'pg'` | `GRAVATAR_MAXIMUM_RATING=pg` |
+| `'forceDefault' => true` | `GRAVATAR_FORCE_DEFAULT=true` |
+| `'forceExtension' => 'jpg'` | `GRAVATAR_FORCE_EXTENSION=jpg` |
+| `'small-secure' => ['size' => 30, 'secure' => true]` | In `with_config`: `config.section_mut::<GravatarConfig>().group("small-secure", Overrides::new().size(Size::new(30)?).secure(true))?`; see [Named groups](configuration.md#named-groups) |
+
+## Building URLs
+
+| PHP | Rust |
+| --- | --- |
+| `Gravatar::get($email)` | `gravatar.url(email)?` |
+| `Gravatar::get($email, 'thumbnail')` | `gravatar.url_in(email, "thumbnail")?` |
+| `Gravatar::get($email, ['size' => 200])` | `gravatar.with().size(Size::new(200)?).url(email)?` |
+| `Gravatar::fallback('retro')->get($email)` | `gravatar.fallback(Fallback::Retro).url(email)?` |
+| `Gravatar::fallback('retro')->get($email, ['size' => 64])` | `gravatar.fallback(Fallback::Retro).size(Size::new(64)?).url(email)?` |
+| `Gravatar::get($email, ['fallback' => 'https://example.com/a.jpg'])` | `gravatar.with().fallback(Fallback::parse("https://example.com/a.jpg")?).url(email)?` |
+| `Gravatar::get($email, ['forceExtension' => null])` | `gravatar.with().without_extension().url(email)?` |
+| `Gravatar::get($email, ['size' => 0])` | `gravatar.with().without_size().url(email)?` |
+| `InvalidEmailException` | `Err(Error::InvalidEmail)` |
+| A `TypeError` for an unknown group | `Err(Error::UnknownGroup(name))` |
+
+Outside a handler, where PHP calls the facade, the helpers read the application's configuration: `laravel_rust_gravatar::url(email)?`, `url_in(email, "thumbnail")?` and `url_with(email, |pending| pending.fallback(Fallback::Retro))?`.
+
+Every setting is typed: `Size`, `Rating`, `Fallback` and `Extension` are checked when they are built, so a wrong value is an error where it is written, not a broken URL.
+
+## Checking for an avatar
+
+| PHP | Rust |
+| --- | --- |
+| `Gravatar::exists($email)` returns a truthy `int` or `false` | `gravatar.exists(email).await` returns `Result<bool, ExistsError>` |
+| A failed request is `false` | `Err(ExistsError::TimedOut(…))` or `Err(ExistsError::Unreachable(…))` |
+| A status line without the text `200` is `false` | `404` is `false`; any other status but `200` is `Err(ExistsError::UnexpectedStatus(status))` |
+
+## Templates
+
+A Blade call such as `{{ Gravatar::get($email, ['size' => 64]) }}` becomes `{{ gravatar(user.email, size=64) }}` in MiniJinja. See [Templates](templates.md).
+
+## What reads the same but isn't
+
+- `fallback()` applies to one URL here. In PHP it applied to every later call on the singleton.
+- `'mm'` from configuration is sent as `mp`, as it already was from `fallback()`.
+- A fallback URL must be `http` or `https`.
+- An address is checked with Laravel for Rust's `email` rule, not with `egulias/email-validator`.
+
+[Differences from PHP](differences.md) lists every difference with its reason.

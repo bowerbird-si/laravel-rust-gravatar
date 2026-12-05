@@ -13,6 +13,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   `default` settings and named groups; `url`, `url_in`, `with` and `fallback` build URLs; every
   setting is typed (`Size`, `Rating`, `Fallback`, `FallbackUrl`, `Extension`). Email addresses are
   checked with Laravel for Rust's `email` rule and hashed with SHA-256 as PHP does.
+- `laravel-rust-gravatar`: `GravatarServiceProvider` reads the `gravatar` configuration from
+  `GRAVATAR_*` environment variables with PHP's shipped defaults, registers the `Gravatar` service and,
+  with the default `minijinja` feature, the `gravatar` template function. Named groups are set in code.
+- `Gravatar::exists(email)` sends one `HEAD` request with `d=404`, follows no redirect, waits
+  `GRAVATAR_TIMEOUT` seconds and returns `Result<bool, ExistsError>`. The helpers `url`, `url_in`,
+  `url_with` and `exists` resolve the registered service anywhere in the application.
 - The PHP oracle in `conformance/`: 396 cases run through `creativeorange/gravatar` 1.0.26 itself,
   with the real `exists()` intercepted so no case touches the network, and `differences.json`
   recording every deliberate difference shared with the Go port.

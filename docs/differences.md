@@ -1,0 +1,87 @@
+# Differences from PHP
+
+This page lists every place where the port deliberately differs from `creativeorange/gravatar` 1.0.26, and why.
+
+PHP is the oracle: the tests compare the port with fixtures that the PHP package itself generated. Where the port differs, a test checks the difference and `parity.toml` records it as a `diverged` ability. Under each heading below are the ids of those abilities.
+
+## The fallback no longer leaks between calls
+
+`gravatar.fallback.sticky-state`
+
+PHP stores the last fallback on its singleton, `Creativeorange\Gravatar\Gravatar`. After a `get()`, `exists()` sent `d=mp` instead of `d=404` and answered `true` for every address, with or without an avatar. After an `exists()`, `get()` sent `d=404` instead of the configured fallback image. An inline fallback passed to a later `get()` was ignored.
+
+Here nothing is stored between calls. `gravatar.fallback(Fallback::Retro)` returns a builder for one URL, and the next call starts from the configuration again.
+
+## A fallback is checked
+
+`gravatar.fallback.invalid`, `gravatar.fallback.404`, `gravatar.fallback.url.scheme`, `gravatar.config.fallback.unvalidated`
+
+| PHP | Here |
+| --- | --- |
+| `fallback('not-a-fallback')` is silently ignored | `Fallback::parse` returns `Error::InvalidFallback` |
+| `fallback('404')` is ignored; only the configuration may set `404` | `Fallback::NotFound` works in both places |
+| A URL may use any scheme: `javascript://a/b`, `file:///etc/passwd`, `ftp:` | A URL is `http` or `https` |
+| A URL may carry a user name and password before its host, or a malformed escape such as `%zz` | It may not |
+| A configured fallback is sent as it is: `'mm'`, `'MP'`, markup | The configured fallback is checked like the argument of `fallback()` |
+| `'mm'` is sent as `mm` from the configuration, and as `mp` from `fallback()` | `mm` is `mp` everywhere |
+
+Gravatar fetches a fallback image over `http` or `https` on the standard port, so a fallback URL needs nothing else. Embedded credentials would reach Gravatar and end up in URLs and logs.
+
+## `exists()` answers or reports an error
+
+`gravatar.exists.transport`, `gravatar.exists.force-default`, `gravatar.exists.status-match`
+
+| PHP | Here |
+| --- | --- |
+| `@get_headers()`: a `GET` request with no time limit of its own | One `HEAD` request that waits `GRAVATAR_TIMEOUT` seconds |
+| Redirects are followed | No redirect is followed and nothing is retried |
+| A failed request is `false` | `ExistsError::TimedOut` or `ExistsError::Unreachable` |
+| The first status line is searched for the text `200`: `5200` counts as found, and `302` followed by `200` as not found | `200` is `true`, `404` is `false`, anything else is `ExistsError::UnexpectedStatus` |
+| The return value is an `int` or `false` | `Result<bool, ExistsError>` |
+| With `forceDefault` on, the probe sends `d=404&forcedefault=y` and gets `404` for every address | The probe sends `d=404` without `forcedefault` |
+
+The probe keeps the size, rating, extension and host of the `default` group, as in PHP.
+
+## Settings are typed
+
+`gravatar.config.size.range`, `gravatar.config.max-rating.lenient`, `gravatar.config.force-extension.strict`, `gravatar.url.query.empty`, `gravatar.config.bool-truthiness`
+
+| PHP | Here |
+| --- | --- |
+| Any integer is sent as the size: `s=-5`, `s=2049` | `Size` is 1 to 2048; anything else is `Error::InvalidSize` |
+| An unknown rating such as `PG` or `'zz'` is silently left out | `Error::InvalidRating` |
+| `maximumRating => true` sends `r=1` | A rating is one of the four keywords |
+| Any string is added to the URL path: `'.png'` gives `..png`, `'<x>'` gives `.<x>` | `Extension` is `jpg`, `jpeg`, `png`, `gif` or `webp` |
+| The extension keeps its case: `JPG` | It is written in lower case: `jpg` |
+| A URL always has a `?`, even with no parameter after it | The `?` is left out when there is no parameter |
+| `secure => 1` and `forceDefault => 'true'` do nothing: only the literal `true` counts | `GRAVATAR_SECURE=1` and `GRAVATAR_FORCE_DEFAULT=on` turn the settings on |
+
+An unknown configuration group threw a `TypeError` in PHP. Here it is `Error::UnknownGroup(name)`.
+
+## Email addresses follow Laravel for Rust's `email` rule
+
+`gravatar.email.validate`
+
+PHP checks the address with Laravel's `required|email` rule, which uses `egulias/email-validator`. The port uses the check behind `Rule::email()` in Laravel for Rust, so an address the framework accepts in a form is accepted here too.
+
+The rule is stricter than PHP for:
+
+- RFC comments around the local part and the `@` sign
+- domain literals such as `[127.0.0.1]` in place of a domain name
+- a NUL byte in the address
+- a local part longer than 64 bytes, which PHP doesn't limit
+- Unicode whitespace such as a no-break space
+
+The rule is more permissive than PHP for:
+
+- emoji in the address
+- invisible format characters such as a zero-width space or a byte-order mark
+- a 63-byte domain label that follows another label: [egulias/EmailValidator#417](https://github.com/egulias/EmailValidator/issues/417)
+
+## Laravel integration
+
+`laravel.provider`
+
+Laravel for Rust has no package discovery and no published configuration files. The application registers `GravatarServiceProvider` in its builder and configures the package with the `GRAVATAR_` environment variables and the `gravatar` configuration section. PHP's `boot()` method, which publishes `config/gravatar.php`, has no equivalent.
+
+The static facade `Gravatar` becomes the `Gravatar` service, injected into a handler, and four helpers: `url`, `url_in` and `url_with` read the configuration from anywhere in the application, and `exists` uses the registered service. The `gravatar` template function is an addition with no PHP equivalent.

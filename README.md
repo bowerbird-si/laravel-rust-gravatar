@@ -1,15 +1,12 @@
 # laravel-rust-gravatar
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-gravatar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-gravatar/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%20396%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-gravatar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-gravatar/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20396%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
-Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, configuration groups, existence checks and MiniJinja template helpers for Laravel for Rust.
+Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, named configuration groups, an existence check and a template function for Laravel for Rust.
 
-It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
-that PHP itself generates.
-
-**Status:** in development, not released yet.
+It builds the URL of a user's Gravatar image from their email address, with the size, fallback image, rating and file extension you choose, and it can ask Gravatar whether an address has an avatar. It writes the same URLs as the PHP package and fixes the weak points listed under [Differences from PHP](#differences-from-php).
 
 ## Quick start
 
@@ -18,16 +15,64 @@ that PHP itself generates.
 laravel-rust-gravatar = { git = "https://github.com/bowerbird-si/laravel-rust-gravatar" }
 ```
 
-```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+Register the provider in `src/app.rs`:
 
-fn main() {
-    println!("laravel-rust-gravatar {}", laravel_rust_gravatar::version());
+```rust
+use laravel::Application;
+use laravel_rust_gravatar::GravatarServiceProvider;
+
+let _builder = Application::configure().with_providers(|providers| {
+    providers.add(GravatarServiceProvider);
+});
+```
+
+Inject the `Gravatar` service where you need a URL:
+
+```rust
+use laravel::container::Inject;
+use laravel_rust_gravatar::{Gravatar, Size};
+
+async fn avatar(gravatar: Inject<Gravatar>, email: &str) -> laravel::Result<String> {
+    // PHP: Gravatar::get($email, ['size' => 200])
+    let size = Size::new(200)?;
+    Ok(gravatar.with().size(size).url(email)?.into_string())
 }
 ```
 
-The same program is [`crates/laravel-rust-gravatar/examples/quickstart.rs`](crates/laravel-rust-gravatar/examples/quickstart.rs);
-CI builds and runs it.
+Those two snippets need an application, so they compile but don't run on their own. This program builds the service without one; CI builds and runs it ([quickstart.rs](crates/laravel-rust-gravatar/examples/quickstart.rs)):
+
+```rust
+use laravel_rust_gravatar::{Fallback, Gravatar, GravatarConfig, Size};
+
+fn main() -> Result<(), laravel_rust_gravatar::Error> {
+    // PHP's shipped settings: 80 pixels, .jpg, the mystery person, rating g.
+    let gravatar = Gravatar::from_config(&GravatarConfig::from_env(&laravel::config::Env::default()));
+
+    // PHP: Gravatar::get('someone@example.com')
+    println!("{}", gravatar.url("someone@example.com")?);
+    // https://www.gravatar.com/avatar/72497f47…b71aab.jpg?s=80&d=mp&r=g
+
+    // PHP: Gravatar::fallback('retro')->get('someone@example.com', ['size' => 200])
+    let url = gravatar
+        .with()
+        .size(Size::new(200)?)
+        .fallback(Fallback::Retro)
+        .url("Someone@Example.com")?;
+    println!("{url}");
+    // https://www.gravatar.com/avatar/72497f47…b71aab.jpg?s=200&d=retro&r=g
+
+    // The next call is unaffected by the one before.
+    println!("{}", gravatar.url("someone@example.com")?);
+
+    // An invalid address is an error, never a URL. PHP throws InvalidEmailException.
+    if let Err(error) = gravatar.url("not an email") {
+        println!("{error}");
+        // Please specify a valid email address
+    }
+
+    Ok(())
+}
+```
 
 ## PHP parity
 
@@ -36,7 +81,7 @@ Follows [creativeorange/gravatar](https://github.com/brainpink/gravatar) 1.0.26 
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 31 | 15 | 13 | 3 | 396 | 2026-12-04 |
+| full | 31 | 16 | 15 | 0 | 396 | 2026-12-05 |
 
 Fixtures are generated by PHP itself: PHP 8.5, creativeorange/gravatar 1.0.26, egulias/email-validator 4.0.5, laravel/framework v13.45.0.
 
@@ -45,11 +90,78 @@ Every ability is listed in [`parity.toml`](parity.toml), with the tests that cov
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+PHP is the oracle: the tests compare the port with fixtures that the PHP package itself generates. The port differs on purpose where PHP has a weak point. Each difference has a test and a `diverged` row in [`parity.toml`](parity.toml), named in brackets below. The [guide](docs/differences.md) has the details.
+
+### The fallback no longer leaks between calls
+
+`gravatar.fallback.sticky-state`. PHP stores the last fallback on its singleton. After a `get()`, `exists()` sent `d=mp` instead of `d=404` and answered `true` for every address. After an `exists()`, `get()` sent `d=404`. Here nothing is stored between calls: `gravatar.fallback(Fallback::Retro)` applies only to the URL built from the `PendingUrl` it returns.
+
+### A fallback is checked
+
+- `gravatar.fallback.invalid`: a fallback PHP doesn't recognise was silently ignored, and the configured image was served. Here it is `Error::InvalidFallback`.
+- `gravatar.fallback.404`: `fallback('404')` works. PHP accepted `404` in configuration only.
+- `gravatar.fallback.url.scheme`: a fallback URL is `http` or `https`, with a host, a path and no user information. PHP's URL filter also accepted `javascript:`, `file:`, `ftp:` and `mailto:` URLs, embedded credentials and malformed escapes.
+- `gravatar.config.fallback.unvalidated`: the configured fallback is checked like the argument of `fallback()`. PHP sent any configured string to Gravatar, `mm`, `MP` and markup included. `mm` becomes `mp` in both places, as PHP's `fallback()` already did.
+
+### `exists()` answers or reports an error
+
+- `gravatar.exists.transport`: one `HEAD` request that waits `GRAVATAR_TIMEOUT` seconds (5 by default), follows no redirect and retries nothing. A failed request is `ExistsError::TimedOut` or `ExistsError::Unreachable`, never `false`. PHP sent a `GET` with no time limit of its own, followed redirects, and returned `false` for a failed request, the same answer as for an address without an avatar.
+- `gravatar.exists.status-match`: `200` is `true` and `404` is `false`; any other status is `ExistsError::UnexpectedStatus`. PHP searched the first status line for the text `200`, so a `5200` counted as found and every other status as not found.
+- `gravatar.exists.force-default`: the probe leaves `forcedefault` out. With `forceDefault` on, PHP's probe sent `d=404&forcedefault=y` and got `404` for every address.
+
+### Settings are typed
+
+- `gravatar.config.size.range`: a size is 1 to 2048 pixels, the sizes Gravatar serves. PHP sent any integer.
+- `gravatar.config.max-rating.lenient`: a rating is `g`, `pg`, `r` or `x`. PHP silently left an unknown rating such as `PG` out and turned `true` into `r=1`.
+- `gravatar.config.force-extension.strict`: a file extension is `jpg`, `jpeg`, `png`, `gif` or `webp`, written in lower case. PHP added any string to the URL path, so `.png` became `..png`.
+- `gravatar.url.query.empty`: a URL without query parameters has no trailing `?`. PHP always wrote one.
+- `gravatar.config.bool-truthiness`: `GRAVATAR_SECURE` and `GRAVATAR_FORCE_DEFAULT` are booleans as the framework reads them, so `1`, `on` and `yes` turn the setting on. PHP turned these settings on only for the literal `true`.
+
+An unknown configuration group is `Error::UnknownGroup`. PHP threw a `TypeError`.
+
+### Email addresses follow Laravel for Rust's `email` rule
+
+`gravatar.email.validate`. PHP validates with `egulias/email-validator`. The port uses the check behind `Rule::email()` in Laravel for Rust, so an address the framework accepts is accepted here too. The rule rejects RFC comments (`user(comment)@example.com`), domain literals (`user@[127.0.0.1]`), NUL bytes and local parts over 64 bytes, all of which PHP accepts. It accepts emoji and the 63-byte domain labels that PHP rejects because of [egulias/EmailValidator#417](https://github.com/egulias/EmailValidator/issues/417).
+
+### Laravel integration
+
+`laravel.provider`. Laravel for Rust has no package discovery and no published configuration files. The application registers `GravatarServiceProvider` itself and configures the package with environment variables and the `gravatar` configuration section. The static facade becomes the `Gravatar` service and four helpers: `url`, `url_in` and `url_with` read the configuration from anywhere in the application, and `exists` uses the registered service. The MiniJinja function `gravatar` is an addition with no PHP equivalent.
 
 ## Installation and configuration
 
-See the [guide](docs/index.md).
+Add the crate as in the [Quick start](#quick-start) and register `GravatarServiceProvider`. The provider reads these environment variables, with PHP's shipped defaults:
+
+| Variable | Default | Setting |
+| --- | --- | --- |
+| `GRAVATAR_SIZE` | `80` | Image size in pixels, 1 to 2048 |
+| `GRAVATAR_FALLBACK` | `mp` | Image for an address without an avatar: a keyword or an `http`/`https` URL |
+| `GRAVATAR_SECURE` | `false` | `secure.gravatar.com` instead of `www.gravatar.com` |
+| `GRAVATAR_MAXIMUM_RATING` | `g` | Highest rating to show: `g`, `pg`, `r` or `x` |
+| `GRAVATAR_FORCE_DEFAULT` | `false` | Always show the fallback image |
+| `GRAVATAR_FORCE_EXTENSION` | `jpg` | File extension after the hash: `jpg`, `jpeg`, `png`, `gif` or `webp` |
+| `GRAVATAR_TIMEOUT` | `5` | Seconds `exists()` waits for an answer |
+
+`none`, `off` or `0` leaves the size, fallback, rating or extension out of the URL. A value a setting can't hold stops the application from starting, with a message that names the variable.
+
+Named groups, the other keys of PHP's `config/gravatar.php`, are set in code:
+
+```rust
+use laravel::Application;
+use laravel_rust_gravatar::{GravatarConfig, GravatarServiceProvider, Overrides, Size};
+
+let _builder = Application::configure()
+    .with_providers(|providers| {
+        providers.add(GravatarServiceProvider);
+    })
+    .with_config(|config, _| {
+        let gravatar = config.section_mut::<GravatarConfig>();
+        gravatar
+            .group("thumbnail", Overrides::new().size(Size::new(48).expect("48 is a valid size")))
+            .expect("`thumbnail` is a valid group name");
+    });
+```
+
+The [guide](docs/index.md) covers the rest.
 
 ## Compatibility
 
@@ -57,11 +169,11 @@ See the [guide](docs/index.md).
 | Crate | Framework | MSRV |
 | --- | --- | --- |
 | `laravel-rust-gravatar-core` | none | 1.99 |
-| `laravel-rust-gravatar` | none | 1.99 |
+| `laravel-rust-gravatar` | `laravel-rust` 0.2 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-55 tests · 396 PHP fixtures (counted by `kit readme`)
+90 tests · 396 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing
@@ -73,10 +185,10 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [creativeorange/gravatar](https://github.com/brainpink/gravatar). Its licence notice is in [NOTICE](NOTICE).
+Based on [creativeorange/gravatar](https://github.com/brainpink/gravatar) (MIT). The email check is adapted from the `email` rule of [Laravel for Rust](https://github.com/laravel/rust-framework) (MIT). Their licence notices are in [NOTICE](NOTICE).
 
 ## Status and licence
 
-Maintenance status: active. MIT licensed, see [LICENSE](LICENSE).
+Status: pre-release. Maintenance status: active. MIT licensed, see [LICENSE](LICENSE).
 
 Community package, not affiliated with Laravel.
