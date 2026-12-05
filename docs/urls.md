@@ -75,8 +75,9 @@ The methods that change a setting are `size`, `fallback`, `secure`, `maximum_rat
 | `Fallback::Robohash` | `robohash` | A generated robot. |
 | `Fallback::Blank` | `blank` | A transparent PNG. |
 | `Fallback::NotFound` | `404` | No image: Gravatar answers `404 Not Found`. |
+| `Fallback::Initials` | `initials` | The initials of the profile's name on a generated color. |
+| `Fallback::Color` | `color` | A generated color and nothing else. |
 | `Fallback::Url(FallbackUrl)` | the URL | An image of your own. |
-| `Fallback::Keyword(String)` | the keyword | Any other keyword of 1 to 32 lowercase ASCII letters, sent as given, for keywords Gravatar adds later such as `initials`. |
 
 `Fallback::parse` reads a keyword or a URL from text, as PHP's `fallback()` and the configuration take it:
 
@@ -89,10 +90,11 @@ assert_eq!(
     Fallback::parse("https://example.com/avatar.jpg")?,
     Fallback::Url("https://example.com/avatar.jpg".parse()?)
 );
+assert!(Fallback::parse("bogus").is_err());
 assert!(Fallback::parse("javascript://a/b").is_err());
 ```
 
-Keywords are case-sensitive: `MP` is an error. A fallback URL must be ASCII, `http` or `https`, with a host and a path (`https://example.com/avatar.jpg` or `https://example.com/`, not `https://example.com`), and without user information. It is sent exactly as written. Anything else is `Error::InvalidFallback`.
+The keyword list is closed: PHP's seven keywords, `404`, `initials` and `color`, which Gravatar documents. Any other value is `Error::InvalidFallback`, where PHP ignored it in `fallback()` and sent it from the configuration. Keywords are case-sensitive: `MP` is an error. A fallback URL must be ASCII, `http` or `https`, with a host and a path (`https://example.com/avatar.jpg` or `https://example.com/`, not `https://example.com`), and without user information. It is sent exactly as written.
 
 Gravatar has rules of its own that the package doesn't check: the image must be public, on the standard port and have an image extension, and Gravatar ignores its query string.
 
@@ -121,3 +123,5 @@ A group doesn't change the default settings or any other call. An unknown name i
 ## A hash instead of an address
 
 `gravatar.url_for_hash(&hash)` builds the URL from an `EmailHash` without validating an address. `EmailHash::of(email)` hashes an address. `EmailHash::from_hex` accepts a hash computed elsewhere or stored with your users: 64 hexadecimal characters for SHA-256, or 32 for the MD5 hashes that older code stored and Gravatar still accepts. PHP has neither.
+
+The hash identifies an address, so the `Debug` output of an `EmailHash` or a `GravatarUrl` shows `<hash>` in its place. `as_str()` and `Display` show the value.

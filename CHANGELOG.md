@@ -19,7 +19,7 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - `Gravatar::exists(email)` sends one `HEAD` request with `d=404`, follows no redirect, waits
   `GRAVATAR_TIMEOUT` seconds and returns `Result<bool, ExistsError>`. The helpers `url`, `url_in`,
   `url_with` and `exists` resolve the registered service anywhere in the application.
-- The PHP oracle in `conformance/`: 396 cases run through `creativeorange/gravatar` 1.0.26 itself,
+- The PHP oracle in `conformance/`: 399 cases run through `creativeorange/gravatar` 1.0.26 itself,
   with the real `exists()` intercepted so no case touches the network, and `differences.json`
   recording every deliberate difference shared with the Go port.
 
@@ -27,8 +27,13 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 - PHP's singleton remembered the last `fallback()` and leaked it into later calls, so a later
   `exists()` answered 200 for every address. Nothing is stored between calls.
-- A fallback is validated in configuration as well as in `fallback()`: only Gravatar's keywords or an
-  `http`/`https` URL, and `mm` is normalised to `mp` everywhere.
+- A fallback is validated in configuration as well as in `fallback()`: one of the keywords Gravatar
+  documents (PHP's seven, `404`, `initials`, `color`; `mm` is read as `mp`) or an `http`/`https` URL
+  with a host, a path and no user information.
+- Group names are single names of 1 to 64 ASCII letters, digits, `_` or `-`. PHP resolved any array
+  key as a group, a nested or a dotted one included.
+- `Debug` of an `EmailHash` or a `GravatarUrl` shows `<hash>` in place of the hash, and an error
+  repeats a group name only when it has the shape of one.
 - Sizes are 1 to 2048 pixels, ratings one of the four keywords, and file extensions one of five image
   formats in lower case. Invalid values are errors instead of silent omissions or broken URLs.
 - A URL without query parameters has no trailing `?`.

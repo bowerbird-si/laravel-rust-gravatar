@@ -29,17 +29,21 @@ The size, rating, extension and host stay as configured, as in PHP. To see the p
 | Answer | Result |
 | --- | --- |
 | `200` | `Ok(true)`: the address has an avatar. |
-| `404` | `Ok(false)`: it has none. |
+| `404` | `Ok(false)`: it has no avatar at the probe's rating. |
 | Any other status, a redirect or a rate limit included | `Err(ExistsError::UnexpectedStatus(status))` |
 | No answer within `GRAVATAR_TIMEOUT` | `Err(ExistsError::TimedOut(timeout))` |
 | No connection, a DNS or TLS failure | `Err(ExistsError::Unreachable(message))` |
 | An invalid address | `Err(ExistsError::Invalid(Error::InvalidEmail))`, and nothing is sent |
 
+Because the probe keeps the configured rating, `false` means that Gravatar has no avatar for the address at that rating: it answers `404` when the user's image is rated above it.
+
 The probe follows no redirect and retries nothing. A failed request is an error, never `false`: an address without an avatar and a Gravatar that can't be reached are different things to an application. PHP returned `false` for both.
 
 ## Errors and privacy
 
-No error message contains the probe URL, because its path holds the hash of the address. The framework's HTTP client does log the URL of every request it sends, hash included, at debug level under the `laravel::http::client` target. Those lines appear only when `RUST_LOG` or `LOG_LEVEL` enables debug output for that target.
+No error message contains the probe URL, because its path holds the hash of the address. The `Debug` output of a `GravatarUrl` shows `<hash>` in place of the hash.
+
+The framework's HTTP client records the URL of every request it sends, hash included, in two places of its own: on the `http_client` tracing span it creates for the request, at `info` level, and in a debug log line. Both are on the `laravel::http::client` target. They are how the framework reports any outgoing request, and the probe can't be sent without them: an application that exports that target's spans or enables its debug level writes the hash to its traces or logs.
 
 ## Fake it in a test
 
