@@ -8,9 +8,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [0.1.0] - 2026-12-05
 
+First release, as an alpha: the API may still change before 1.0. A Rust port of
+[`creativeorange/gravatar`](https://github.com/brainpink/gravatar) 1.0.26 for Laravel for Rust. The
+adapter needs `laravel-rust` 0.2; the core has no framework dependency. Minimum Rust 1.99.
+
 ### Added
 
-- The package scaffold.
 - `laravel-rust-gravatar-core`: Gravatar image URLs without a framework. A `Gravatar` holds the
   `default` settings and named groups; `url`, `url_in`, `with` and `fallback` build URLs; every
   setting is typed (`Size`, `Rating`, `Fallback`, `FallbackUrl`, `Extension`). Email addresses are
@@ -25,12 +28,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - The PHP oracle in `conformance/`: 404 cases run through `creativeorange/gravatar` 1.0.26 itself,
   with the real `exists()` intercepted so no case touches the network, and `differences.json`
   recording every deliberate difference shared with the Go port.
-- record the exists, keyword and hash cases for both ports
-- add the Laravel service provider, service and template function
-- add laravel-rust-gravatar-core
-- add the PHP oracle and its fixtures
 
-### Changed
+### Different from PHP
 
 - PHP's singleton remembered the last fallback and leaked it into later calls. With the shipped
   defaults, in a sequence of calls, a later `exists()` sent `d=mp` instead of `d=404`, so an address
@@ -51,9 +50,3 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - A URL without query parameters has no trailing `?`.
 - An unknown configuration group is `Error::UnknownGroup` instead of a PHP `TypeError`.
 - `exists()` sends `HEAD` with `d=404` and without `forcedefault`; `200` is `true`, `404` is `false`.
-- URL helpers read the configuration and need no await
-
-### Fixed
-
-- keep group names out of errors and test a dotted name where it is looked up
-- close the fallback keyword list and keep hashes out of diagnostics

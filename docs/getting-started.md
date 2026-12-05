@@ -8,13 +8,6 @@ This page adds the package to an application, registers its service provider and
 cargo add laravel-rust-gravatar
 ```
 
-Until the first release is on crates.io, point Cargo at the repository:
-
-```toml
-[dependencies]
-laravel-rust-gravatar = { git = "https://github.com/bowerbird-si/laravel-rust-gravatar" }
-```
-
 ## Register the provider
 
 In `src/app.rs`, add `GravatarServiceProvider` to the application builder:
