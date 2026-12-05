@@ -4,6 +4,7 @@
 use std::cell::Cell;
 use std::fmt;
 use std::str::FromStr;
+use std::sync::Arc;
 
 use url::{SyntaxViolation, Url};
 
@@ -11,10 +12,11 @@ use crate::Error;
 
 /// The image shown when an email address has no Gravatar avatar.
 ///
-/// PHP accepts the seven keywords through `fallback()` and in configuration, and a URL of an image
-/// of your own. This port accepts the same values in both places, adds `404` (no image: Gravatar
-/// answers `404 Not Found`), and passes other lowercase keywords through for ones Gravatar adds
-/// later, such as `initials`.
+/// PHP accepts seven keywords through `fallback()` and in configuration, and a URL of an image of
+/// your own. This port accepts the same keywords in both places, plus `404` (no image: Gravatar
+/// answers `404 Not Found`), `initials` and `color`, which Gravatar documents and PHP can use from
+/// configuration only. Any other value is [`Error::InvalidFallback`]: PHP silently ignored it in
+/// `fallback()` and sent it as it was from configuration.
 ///
 /// `mm` is read as the mystery person, whose keyword Gravatar renamed to `mp`.
 ///
@@ -22,8 +24,8 @@ use crate::Error;
 /// use laravel_rust_gravatar_core::Fallback;
 ///
 /// assert_eq!(Fallback::parse("mm")?, Fallback::MysteryPerson);
-/// assert_eq!(Fallback::parse("retro")?.as_str(), "retro");
-/// assert_eq!(Fallback::parse("initials")?, Fallback::Keyword("initials".into()));
+/// assert_eq!(Fallback::parse("initials")?, Fallback::Initials);
+/// assert!(Fallback::parse("bogus").is_err());
 /// assert!(Fallback::parse("javascript://a/b").is_err());
 /// # Ok::<(), laravel_rust_gravatar_core::Error>(())
 /// ```
@@ -46,11 +48,13 @@ pub enum Fallback {
     Blank,
     /// No image: Gravatar answers `404 Not Found` (`404`).
     NotFound,
-    /// An image of your own. It must be public, on the standard port, with an image extension,
-    /// and Gravatar ignores its query string.
+    /// The initials of the profile's name on a generated color (`initials`).
+    Initials,
+    /// A generated color and nothing else (`color`).
+    Color,
+    /// An image of your own. Gravatar must be able to fetch it: public, on the standard port and
+    /// with an image extension. It ignores the URL's query string.
     Url(FallbackUrl),
-    /// Another lowercase keyword of ASCII letters, passed through as given.
-    Keyword(String),
 }
 
 impl Fallback {
@@ -60,8 +64,8 @@ impl Fallback {
     /// # Errors
     ///
     /// [`Error::InvalidFallback`] for anything that is neither a keyword nor a valid
-    /// [`FallbackUrl`]. PHP silently ignores such a value in `fallback()` and sends it as is from
-    /// configuration.
+    /// [`FallbackUrl`]. PHP silently ignores such a value in `fallback()` and sends it as it is
+    /// from configuration.
     pub fn parse(value: &str) -> Result<Self, Error> {
         Ok(match value {
             "mp" | "mm" => Self::MysteryPerson,
@@ -72,7 +76,8 @@ impl Fallback {
             "robohash" => Self::Robohash,
             "blank" => Self::Blank,
             "404" => Self::NotFound,
-            _ if is_keyword(value) => Self::Keyword(value.to_owned()),
+            "initials" => Self::Initials,
+            "color" => Self::Color,
             _ => Self::Url(FallbackUrl::parse(value)?),
         })
     }
@@ -89,16 +94,11 @@ impl Fallback {
             Self::Robohash => "robohash",
             Self::Blank => "blank",
             Self::NotFound => "404",
+            Self::Initials => "initials",
+            Self::Color => "color",
             Self::Url(url) => url.as_str(),
-            Self::Keyword(keyword) => keyword,
         }
     }
-}
-
-/// A keyword this crate doesn't know: 1 to 32 lowercase ASCII letters. Gravatar's keywords are
-/// words (`identicon`, `robohash`), never numbers.
-fn is_keyword(value: &str) -> bool {
-    !value.is_empty() && value.len() <= 32 && value.bytes().all(|byte| byte.is_ascii_lowercase())
 }
 
 impl fmt::Display for Fallback {
@@ -133,7 +133,7 @@ impl FromStr for Fallback {
 /// # Ok::<(), laravel_rust_gravatar_core::Error>(())
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct FallbackUrl(String);
+pub struct FallbackUrl(Arc<str>);
 
 impl FallbackUrl {
     /// Checks a URL as the fallback image. See the type's documentation for the rules.
@@ -142,10 +142,10 @@ impl FallbackUrl {
     ///
     /// [`Error::InvalidFallback`] when a rule isn't met.
     pub fn parse(url: &str) -> Result<Self, Error> {
-        if !is_ascii_without_blanks(url) || !is_http_or_https(url) || authority(url).contains('@') {
+        if !is_ascii_without_blanks(url) || !is_http_or_https(url) {
             return Err(Error::InvalidFallback);
         }
-        Ok(Self(url.to_owned()))
+        Ok(Self(Arc::from(url)))
     }
 
     /// The URL exactly as it was given.
@@ -157,7 +157,7 @@ impl FallbackUrl {
     /// The URL as an owned string.
     #[must_use]
     pub fn into_string(self) -> String {
-        self.0
+        self.0.to_string()
     }
 }
 
@@ -171,7 +171,8 @@ fn is_ascii_without_blanks(url: &str) -> bool {
             .any(|byte| byte.is_ascii_control() || byte == b' ' || byte == b'\\')
 }
 
-/// Parses the URL and checks scheme, host, path and syntax.
+/// Parses the URL and checks scheme, host, path and syntax. Anything the parser has to repair,
+/// user information included, is a rejection.
 fn is_http_or_https(url: &str) -> bool {
     let repaired = Cell::new(false);
     let on_violation = |_violation: SyntaxViolation| repaired.set(true);
@@ -258,19 +259,24 @@ mod tests {
             ("blank", "blank"),
             ("404", "404"),
             ("initials", "initials"),
+            ("color", "color"),
         ] {
             assert_eq!(Fallback::parse(value).unwrap().as_str(), keyword, "{value}");
         }
         assert_eq!(Fallback::parse("mm"), Ok(Fallback::MysteryPerson));
-        assert_eq!(Fallback::parse("color"), Ok(Fallback::Keyword("color".into())));
+        assert_eq!(Fallback::parse("initials"), Ok(Fallback::Initials));
+        assert_eq!(Fallback::parse("initials").unwrap().to_string(), "initials");
     }
 
     #[test]
-    fn rejects_what_php_passes_through() {
+    fn rejects_unknown_words_and_what_php_passes_through() {
         for value in [
             "",
             "0",
             "1a",
+            "bogus",
+            "k",
+            "Initials",
             "MP",
             "Mp",
             "mystery-man",
@@ -287,6 +293,7 @@ mod tests {
             "https://example.com?a=/b",
             "https://example.com#a/b",
             "https://user:pass@example.com/a.jpg",
+            "https://user@example.com/a.jpg",
             "https://example.com/a b.jpg",
             "https://example.com/a\tb",
             "https://example.com\\a",
@@ -299,7 +306,6 @@ mod tests {
             "https://-example.com/a",
             "https://exa%20mple.com/a",
             "https://example.com/\u{7f}",
-            &"k".repeat(33),
             "https://example.com/%zz.png",
             "https://example.com:65536/a",
             "https://999.999.999.999/a",
@@ -329,6 +335,7 @@ mod tests {
         ] {
             let parsed = FallbackUrl::parse(value).unwrap_or_else(|error| panic!("{value:?}: {error:?}"));
             assert_eq!(parsed.as_str(), value, "{value:?}");
+            assert_eq!(parsed.clone().into_string(), value);
         }
     }
 }

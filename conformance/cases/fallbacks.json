@@ -294,6 +294,13 @@
       "op": "fallback_get",
       "email": "a@example.com",
       "fallback": "https://xn--e28h/a.png"
+    },
+    {
+      "id": "fallback-fluent-bogus-word",
+      "description": "A lowercase word that isn't a keyword is ignored by PHP's fallback(); the configured fallback is served.",
+      "op": "fallback_get",
+      "email": "a@example.com",
+      "fallback": "bogus"
     }
   ]
 }

@@ -289,6 +289,11 @@ fn configured_fallbacks_are_validated() {
 }
 
 #[test]
+fn group_names_follow_one_rule() {
+    check_ability("gravatar.get.group.names");
+}
+
+#[test]
 fn exists_errors_instead_of_following_redirects_or_guessing() {
     check_ability("gravatar.exists.transport");
 }

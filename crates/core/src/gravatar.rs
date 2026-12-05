@@ -1,5 +1,7 @@
 //! The URL builder. PHP: the `Gravatar` class, a singleton in Laravel's container.
 
+use std::sync::Arc;
+
 use crate::email::{is_valid_email, sha256_of, write_hex};
 use crate::options::{GravatarUrl, Resolved};
 use crate::{EmailHash, Error, Extension, Fallback, Groups, Options, Overrides, Rating, Size};
@@ -33,7 +35,7 @@ pub const SECURE_BASE_URL: &str = "https://secure.gravatar.com/avatar/";
 /// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Gravatar {
-    default: Options,
+    default: Arc<Options>,
     groups: Groups,
 }
 
@@ -41,7 +43,7 @@ impl Gravatar {
     /// A builder whose `default` group is PHP's shipped settings with `default` layered over them.
     pub fn new(default: impl Into<Overrides>) -> Self {
         Self {
-            default: default.into().apply(&Options::php_defaults()),
+            default: Arc::new(default.into().apply(&Options::php_defaults())),
             groups: Groups::new(),
         }
     }
@@ -55,7 +57,7 @@ impl Gravatar {
 
     /// The resolved `default` group.
     #[must_use]
-    pub const fn default_options(&self) -> &Options {
+    pub fn default_options(&self) -> &Options {
         &self.default
     }
 

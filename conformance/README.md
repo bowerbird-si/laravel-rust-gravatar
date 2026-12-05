@@ -52,7 +52,7 @@ reach an unrelated case.
 Both sides are compared in one form:
 
 - `{"url": "…"}`: a URL.
-- `{"error": "invalid-email" | "unknown-group" | "invalid-fallback" | "invalid-rating" |
+- `{"error": "invalid-email" | "unknown-group" | "invalid-group-name" | "invalid-fallback" | "invalid-rating" |
   "invalid-size" | "invalid-extension"}`: a rejection. PHP's `InvalidEmailException` and its
   `TypeError` for an unknown group are written this way too.
 - `{"exists": {"url": "…", "result": …}}`: an `exists()` probe. `result` is PHP's answer as it
@@ -69,7 +69,8 @@ promised result, and that every other case matches PHP.
 
 A value PHP treats as absent (`null`, `false`, `0`, `""`) is run as the parameter left out, which is
 how the typed API says the same thing. Any other value goes through this crate's own parser, so its
-error is the recorded result.
+error is the recorded result. A group whose name this crate refuses is recorded as
+`invalid-group-name` when PHP resolved it.
 
 ### The count
 

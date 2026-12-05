@@ -825,6 +825,32 @@
         }
       },
       "replace_config": true
+    },
+    {
+      "id": "url-group-name-with-space",
+      "description": "PHP resolves a configuration group whose key contains a space.",
+      "op": "get",
+      "email": "a@example.com",
+      "config": {
+        "small avatar": {
+          "size": 30
+        }
+      },
+      "group": "small avatar"
+    },
+    {
+      "id": "url-group-dotted-name",
+      "description": "PHP resolves a nested configuration key as a group: config('gravatar.profile.thumbnail').",
+      "op": "get",
+      "email": "a@example.com",
+      "config": {
+        "profile": {
+          "thumbnail": {
+            "size": 40
+          }
+        }
+      },
+      "group": "profile.thumbnail"
     }
   ]
 }

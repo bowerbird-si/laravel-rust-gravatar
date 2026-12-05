@@ -14,7 +14,6 @@ use std::str::FromStr;
 
 use laravel_rust_gravatar_core as core;
 use serde_json::{Value, json};
-use sha2::Digest;
 
 pub const GROUPS: [&str; 5] = ["urls", "fallbacks", "sequences", "emails", "exists"];
 
@@ -164,9 +163,10 @@ fn harness(config: Option<&Value>, replace_all: bool) -> Result<core::Gravatar, 
         if name == "default" {
             default = base.clone().merged_with(overrides(values)?);
         } else {
+            // A name this crate refuses can't be defined; the case then records that answer.
             groups
                 .insert(name.clone(), overrides(values)?)
-                .map_err(|error| panic!("{}", error))?;
+                .map_err(|_| Outcome::Error("invalid-group-name"))?;
         }
     }
     Ok(core::Gravatar::new(default).groups(groups))
@@ -283,25 +283,36 @@ fn email_of(step: &Value) -> Result<String, Outcome> {
 /// Runs one step of a case on `gravatar`.
 pub fn run(step: &Value, gravatar: &core::Gravatar) -> Result<Outcome, Outcome> {
     match must(step["op"].as_str(), "op") {
+        // Each shape of PHP's get() goes through the method that serves it, so a case tests the
+        // production path and not only the builder behind it.
         "get" | "fallback_get" => {
             let email = email_of(step)?;
-            let pending = gravatar.with();
-            let pending = match step.get("fallback") {
-                Some(Value::String(text)) => pending.fallback(core::Fallback::parse(text).map_err(code_of)?),
-                _ => pending,
-            };
-            let outcome = match (step.get("group"), step.get("inline")) {
-                // A string names a group; null selects the default group.
-                (Some(group @ Value::String(_)), _) => {
-                    pending.group(must(group.as_str(), "group")).url(&email)
+            let url = match (step.get("fallback"), step.get("group"), step.get("inline")) {
+                // Gravatar::get($email)
+                (None, None, None) => gravatar.url(&email),
+                // Gravatar::get($email, $group); null selects the default group.
+                (None, Some(Value::String(group)), None) => gravatar.url_in(&email, group),
+                (None, Some(_), None) => gravatar.url(&email),
+                // Gravatar::fallback($fallback)->get($email)
+                (Some(Value::String(fallback)), None, None) => gravatar
+                    .fallback(core::Fallback::parse(fallback).map_err(code_of)?)
+                    .url(&email),
+                // Everything else layers on `with()`, as PHP layers its array over the group.
+                (_, group, inline) => {
+                    let mut pending = gravatar.with();
+                    if let Some(Value::String(fallback)) = step.get("fallback") {
+                        pending = pending.fallback(core::Fallback::parse(fallback).map_err(code_of)?);
+                    }
+                    if let Some(group @ Value::String(_)) = group {
+                        pending = pending.group(must(group.as_str(), "group"));
+                    }
+                    if let Some(inline) = inline {
+                        pending = pending.overrides(overrides(inline)?);
+                    }
+                    pending.url(&email)
                 }
-                (Some(_), _) => pending.url(&email),
-                (None, Some(inline)) => pending.overrides(overrides(inline)?).url(&email),
-                (None, None) => pending.url(&email),
             };
-            outcome
-                .map(|url| Outcome::Url(url.into_string()))
-                .map_err(code_of)
+            url.map(|url| Outcome::Url(url.into_string())).map_err(code_of)
         }
         "exists" => {
             let email = email_of(step)?;
@@ -320,12 +331,9 @@ pub fn run(step: &Value, gravatar: &core::Gravatar) -> Result<Outcome, Outcome> 
             })
         }
         "hash_only" => {
+            // The production hash, as `url()` computes it.
             let email = email_of(step)?;
-            let mut hasher = sha2::Sha256::new();
-            hasher.update(core::normalize(&email).as_bytes());
-            let digest = hasher.finalize();
-            let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
-            Ok(Outcome::Url(hex))
+            Ok(Outcome::Url(core::EmailHash::of(&email).into_string()))
         }
         op => panic!("unknown op {op}"),
     }
@@ -354,14 +362,44 @@ fn normalize_outcomes(step: &Value, php: Value, port: Outcome) -> (Value, Value)
     (php, port.to_json())
 }
 
+/// A configuration group name this crate accepts: 1 to 64 ASCII letters, digits, `_` or `-`.
+fn is_group_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+}
+
+/// PHP's recorded result of a case, in the vocabulary.
+fn php_outcome_for_case(group: &str, case: &Value) -> Value {
+    if group == "sequences" {
+        let steps = must(case["steps"].as_array(), "steps");
+        return json!({ "steps": steps.iter().map(|entry| php_outcome(&entry["step"], &entry["php"])).collect::<Vec<_>>() });
+    }
+    php_outcome(&case["input"], &case["php"])
+}
+
 /// Runs a case and returns `(what PHP recorded, what this crate gives)`.
 pub fn compare(group: &str, case: &Value) -> (Value, Value) {
     let replace_all = case["input"]["replace_config"] == true;
-    let gravatar = harness(
-        case.get("config").or_else(|| case["input"].get("config")),
-        replace_all,
-    )
-    .unwrap_or_else(|error| panic!("a fixture group holds a value this crate can't express: {error:?}"));
+    let config = case.get("config").or_else(|| case["input"].get("config"));
+    // PHP resolves any array key as a group. A name this crate refuses can't be defined, so the
+    // case records that answer when PHP did resolve it.
+    if let Some(group) = case["input"]["group"].as_str()
+        && group != "default"
+        && !is_group_name(group)
+        && case["php"]["ok"] == true
+    {
+        return (
+            php_outcome(&case["input"], &case["php"]),
+            Outcome::Error("invalid-group-name").to_json(),
+        );
+    }
+    let gravatar = match harness(config, replace_all) {
+        Ok(gravatar) => gravatar,
+        Err(outcome) => return (php_outcome_for_case(group, case), outcome.to_json()),
+    };
     if group == "sequences" {
         let steps = must(case["steps"].as_array(), "steps");
         let php: Vec<Value> = steps

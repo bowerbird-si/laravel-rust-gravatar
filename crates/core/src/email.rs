@@ -134,8 +134,15 @@ pub(crate) fn write_hex(out: &mut String, bytes: &[u8]) {
 /// assert_eq!(hash.as_str(), EmailHash::of("someone@example.com").as_str());
 /// assert_eq!(hash.as_str().len(), 64);
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct EmailHash(String);
+
+impl fmt::Debug for EmailHash {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // The hash identifies an address. `as_str()` and `Display` show it to whoever asks.
+        write!(f, "EmailHash(<{} hexadecimal characters>)", self.0.len())
+    }
+}
 
 impl EmailHash {
     /// The SHA-256 hash of `email`, after PHP's `trim()` and ASCII lowercasing. The address isn't
@@ -230,6 +237,40 @@ mod tests {
             expected,
             "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         );
+    }
+
+    #[test]
+    fn debug_holds_no_hash() {
+        assert_eq!(
+            format!("{:?}", EmailHash::of(SOMEONE)),
+            "EmailHash(<64 hexadecimal characters>)"
+        );
+        assert_eq!(EmailHash::of("someone@example.com").to_string(), SOMEONE);
+    }
+
+    #[test]
+    fn holds_the_length_limits_exactly() {
+        let local = "a".repeat(64);
+        assert!(is_valid_email(&format!("{local}@example.com")));
+        assert!(!is_valid_email(&format!("{}@example.com", "a".repeat(65))));
+        // 254 bytes pass and 255 don't, counted after the domain is converted to ASCII.
+        let domain = format!("{}.{}.{}.com", "b".repeat(63), "c".repeat(63), "d".repeat(57));
+        assert_eq!(local.len() + 1 + domain.len(), 254);
+        assert!(is_valid_email(&format!("{local}@{domain}")));
+        assert!(!is_valid_email(&format!("{}@{domain}", "a".repeat(65))));
+        let long_domain = format!("{}.{}.{}.com", "b".repeat(63), "c".repeat(63), "d".repeat(58));
+        assert!(!is_valid_email(&format!("{local}@{long_domain}")));
+    }
+
+    #[test]
+    fn rejects_every_control_character() {
+        for byte in (0u8..=0x1f).chain(0x7f..=0x9f) {
+            let email = format!("a{}@example.com", char::from(byte));
+            assert!(!is_valid_email(&email), "U+{byte:04X}");
+            let email = format!("a@example.com{}", char::from(byte));
+            assert!(!is_valid_email(&email), "U+{byte:04X}");
+        }
+        assert!(is_valid_email("user@example.com"));
     }
 
     #[test]

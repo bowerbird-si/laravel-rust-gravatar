@@ -596,8 +596,20 @@ fn is_group_name(name: &str) -> bool {
 }
 
 /// A Gravatar image URL.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct GravatarUrl(String);
+
+impl fmt::Debug for GravatarUrl {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // The path holds the hash of the address, so `Debug` shows the shape of the URL and not
+        // the hash. `as_str()` and `Display` show the URL itself.
+        let start = self.0.find("/avatar/").map_or(0, |at| at + "/avatar/".len());
+        let end = self.0[start..]
+            .find(['.', '?'])
+            .map_or(self.0.len(), |at| start + at);
+        write!(f, "GravatarUrl(\"{}<hash>{}\")", &self.0[..start], &self.0[end..])
+    }
+}
 
 impl GravatarUrl {
     pub(crate) fn new(url: String) -> Self {
@@ -756,6 +768,26 @@ mod tests {
             Err(Error::InvalidGroupName("with space".into()))
         );
         assert_eq!(groups.names().collect::<Vec<_>>(), ["small-secure"]);
+    }
+
+    #[test]
+    fn debug_holds_no_hash() {
+        let url = Options::php_defaults().url("someone@example.com").unwrap();
+        assert_eq!(
+            format!("{url:?}"),
+            "GravatarUrl(\"https://www.gravatar.com/avatar/<hash>.jpg?s=80&d=mp&r=g\")"
+        );
+        let bare = Overrides::new()
+            .without_extension()
+            .without_fallback()
+            .apply(&Options::php_defaults());
+        assert_eq!(
+            format!("{:?}", bare.url("someone@example.com").unwrap()),
+            "GravatarUrl(\"https://www.gravatar.com/avatar/<hash>?s=80&r=g\")"
+        );
+        assert!(
+            format!("{url}").contains("72497f475e4f76d0b28f57c73a084ece576d170874eba3ee2609d9afe4b71aab")
+        );
     }
 
     #[test]

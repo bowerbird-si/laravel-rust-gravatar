@@ -27,7 +27,7 @@ hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
 # Cases across urls.json, fallbacks.json, sequences.json, emails.json and exists.json.
-count = 396
+count = 399
 source = "self"
 
 [parity]
@@ -60,6 +60,18 @@ tests = [
   "crates/core/tests/conformance.rs::named_groups_match_php",
   "conformance/cases/urls.json#url-group-small-secure",
   "conformance/cases/urls.json#url-group-unknown-error",
+]
+
+[[ability]]
+id = "gravatar.get.group.names"
+upstream = "PHP resolves any array key of config/gravatar.php as a group, one with a space or a dot included"
+status = "diverged"
+reason = "PHP finds a group with config('gravatar.' . $name), so any key works, a nested one such as profile.thumbnail too. A group name here is a single name of 1 to 64 ASCII letters, digits, `_` or `-`, and not default: Error::InvalidGroupName where it is added, and Error::UnknownGroup where it is looked up."
+tests = [
+  "crates/core/src/options.rs::groups_reject_bad_names",
+  "crates/core/tests/conformance.rs::group_names_follow_one_rule",
+  "conformance/cases/urls.json#url-group-name-with-space",
+  "conformance/cases/urls.json#url-group-dotted-name",
 ]
 
 [[ability]]
@@ -384,7 +396,7 @@ id = "laravel.provider"
 upstream = "GravatarServiceProvider: mergeConfigFrom, the singleton, vendor:publish, Composer discovery"
 status = "diverged"
 core = true
-reason = "Laravel for Rust has no package discovery and no published config files: the application registers GravatarServiceProvider itself and configures the package with GRAVATAR_ environment variables and the gravatar configuration section. The service is registered as in PHP; boot() publishes nothing."
+reason = "Laravel for Rust has no package discovery and no published config files: the application registers GravatarServiceProvider itself and configures the package with GRAVATAR_ environment variables and the gravatar configuration section. The service is registered as in PHP. PHP's boot() publishes the config file and its provides() returns an empty array; neither has an equivalent."
 tests = [
   "crates/laravel-rust-gravatar/tests/app.rs::the_provider_registers_phps_default_settings",
   "crates/laravel-rust-gravatar/tests/app.rs::an_invalid_value_stops_the_application",

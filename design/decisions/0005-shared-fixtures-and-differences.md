@@ -17,7 +17,7 @@ must use the same ability ids.
 - `conformance/fixtures/differences.json` is hand-maintained (`[regenerate] hand_maintained`) and
   lists every case where a port differs from PHP: `port` when both ports agree, `rust` or `go` when
   they don't. A Rust test per diverged ability checks the recorded result.
-- Ability ids are 31, one per upstream ability and one per PHP behaviour the ports don't reproduce.
+- Ability ids are 32, one per upstream ability and one per PHP behaviour the ports don't reproduce.
   Quirks get their own row, so the row for an ability stays `covered` when its normal behaviour
   matches.
 - Fixture files and `parity.toml` carry no email address and no `mailto:`: the docs site publishes
@@ -25,7 +25,7 @@ must use the same ability ids.
 
 ## Consequences
 
-- Coverage is covered rows over all rows: 16 of 31 (52%), although 283 of 396 cases match PHP exactly.
+- Coverage is covered rows over all rows: 16 of 32 (50%), although most of the 399 cases match PHP exactly.
 - The Go port pins a commit of this repository and mirrors the 31 ids; its own email rule's results
   are recorded under `go`.
 - The agent that writes a new PHP case adds an entry to `differences.json` when a port differs, and
