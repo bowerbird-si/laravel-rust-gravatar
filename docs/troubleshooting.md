@@ -98,3 +98,10 @@ An image URL holds the SHA-256 hash of the address, and the same hash is in ever
 - A deterministic hash can be matched against a known address by hashing it. The hash hides the address from a reader, but it doesn't stop someone who already has the address.
 
 [Errors and privacy](exists.md#errors-and-privacy) has the details.
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the crate and configure `GravatarServiceProvider`.
+- [Configuration](configuration.md) — environment variables and named groups.
+- [Templates](templates.md) — MiniJinja and Oxblade `<x-gravatar>` rules.
+- [Migrating from PHP](migrating-from-php.md) — map `creativeorange/gravatar` calls to Rust.

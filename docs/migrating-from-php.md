@@ -4,6 +4,27 @@ This page maps each call of the PHP package `creativeorange/gravatar` to its equ
 
 In the Rust column, `gravatar` is the injected `Gravatar` service and `email` holds the address. `?` stands for your error handling: building a URL returns `laravel_rust_gravatar::Error`, and `exists()` returns `ExistsError`.
 
+## Before and after
+
+PHP (`creativeorange/gravatar`):
+
+```php
+$url = Gravatar::fallback('retro')->get($email, ['size' => 200]);
+$hasAvatar = Gravatar::exists($email);
+```
+
+Rust (`laravel-rust-gravatar`):
+
+```rust
+use laravel_rust_gravatar::{Fallback, Size};
+
+let url = gravatar
+    .fallback(Fallback::Retro)
+    .size(Size::new(200)?)
+    .url(email)?;
+let has_avatar = gravatar.exists(email).await?;
+```
+
 ## Installation and configuration
 
 | PHP | Rust |
@@ -64,3 +85,11 @@ In Oxblade, the `gravatar(email, group?)` helper accepts only positional argumen
 - An address is checked with Laravel for Rust's `email` rule, not with `egulias/email-validator`.
 
 [Differences from PHP](differences.md) lists every difference with its reason.
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the crate and register `GravatarServiceProvider`.
+- [Building URLs](urls.md) — typed `Size`, `Rating`, `Fallback`, and `Extension` options.
+- [Templates](templates.md) — MiniJinja `gravatar(...)` and Oxblade `<x-gravatar>` usage.
+- [Cookbook](cookbook.md) — tested recipes for routes, groups, probes, and Blade templates.
+- [Troubleshooting](troubleshooting.md) — error variants, HTTP probe failures, and privacy notes.
