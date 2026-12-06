@@ -23,7 +23,7 @@ oxblade = ["dep:oxblade", "dep:oxblade-laravel", "dep:serde"]
 
 [dependencies]
 laravel-rust = { workspace = true }
-laravel-rust-gravatar-core = { path = "../core", version = "0.1.0" }
+laravel-rust-gravatar-core = { path = "../core", version = "0.1.1" }
 thiserror = { workspace = true }
 oxblade = { version = ">=0.3.4, <0.4", optional = true }
 oxblade-laravel = { version = ">=0.3.4, <0.4", optional = true }

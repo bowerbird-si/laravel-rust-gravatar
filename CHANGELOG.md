@@ -6,11 +6,18 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-06
+
 ### Added
 
-- Optional `oxblade` feature with a `gravatar` URL helper and an escaped `<x-gravatar>` image
+- Optional `oxblade` feature with a `gravatar()` URL helper and an escaped `<x-gravatar>` image
   component. `GravatarServiceProvider` registers both with Oxblade using the app's configuration.
   The default features are unchanged.
+
+### Changed
+
+- The shared PHP conformance fixture now records the same unknown-group result for dotted group
+  names in the Rust and Go ports. Rust's behavior is unchanged.
 
 ## [0.1.0] - 2026-12-05
 
