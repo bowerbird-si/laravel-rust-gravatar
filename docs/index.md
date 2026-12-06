@@ -1,8 +1,8 @@
 # laravel-rust-gravatar
 
-Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, named groups, an `exists()` check, and helpers for MiniJinja and Blade.
+Gravatar image URLs, named groups, an `exists()` check, and MiniJinja and Blade helpers for Laravel for Rust.
 
-It writes the same URLs as the PHP package and is tested against fixtures that PHP itself generates. Where PHP has a weak point, the port fixes it; [Differences from PHP](differences.md) lists each one.
+Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar). It writes the same URLs as the PHP package and is tested against fixtures that PHP itself generates. Where PHP has a weak point, the port fixes it; [Differences from PHP](differences.md) lists each one.
 
 ## Start
 

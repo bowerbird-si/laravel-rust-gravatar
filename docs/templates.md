@@ -1,6 +1,6 @@
 # Templates
 
-Build Gravatar image URLs in MiniJinja or Blade. Both engines use the application's `gravatar` configuration and build URLs without making a server-side request.
+Build Gravatar image URLs in MiniJinja or oxblade templates using your app's `gravatar` configuration with no server-side request.
 
 ## MiniJinja
 
