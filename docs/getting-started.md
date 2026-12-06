@@ -75,4 +75,4 @@ let url = gravatar.with().size(size).fallback(Fallback::Retro).url(email)?;
 
 ## Where to go from here
 
-[Building URLs](urls.md) covers every setting, [Configuration](configuration.md) the environment variables and named groups, and [Templates](templates.md) the `gravatar` function for MiniJinja.
+[Building URLs](urls.md) covers every setting, [Configuration](configuration.md) the environment variables and named groups, and [Templates](templates.md) avatar rendering in MiniJinja and Blade.

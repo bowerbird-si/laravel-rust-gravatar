@@ -9,12 +9,14 @@
 
 use laravel::Application;
 use laravel::http::client;
+#[cfg(feature = "minijinja")]
 use laravel::view::{data, view};
 use laravel_rust_gravatar as adapter;
 use laravel_rust_gravatar::{
     Error, Fallback, Gravatar, GravatarConfig, Groups, Overrides, Rating, Size, Timeout, url, url_in,
     url_with,
 };
+#[cfg(feature = "minijinja")]
 use serde_json::json;
 
 mod support;
@@ -230,6 +232,7 @@ fn core_with(size: u16) -> laravel_rust_gravatar::core::Gravatar {
     )
 }
 
+#[cfg(feature = "minijinja")]
 #[laravel::test(app = app_with_groups)]
 async fn the_template_function_is_registered_and_escaped(app: Application) {
     let user = json!({ "email": SOMEONE, "name": "Jane & Joe" });
@@ -248,6 +251,7 @@ async fn the_template_function_is_registered_and_escaped(app: Application) {
     );
 }
 
+#[cfg(feature = "minijinja")]
 #[test]
 fn a_template_error_names_the_setting_and_never_the_address() {
     let mut env = laravel::view::minijinja::Environment::new();
@@ -283,6 +287,7 @@ fn a_template_error_names_the_setting_and_never_the_address() {
     assert!(error.to_string().contains("colour"), "{error}");
 }
 
+#[cfg(feature = "minijinja")]
 #[test]
 fn the_template_function_shadows_no_framework_or_minijinja_name() {
     use laravel::view::minijinja::Environment;

@@ -4,7 +4,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-gravatar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-gravatar/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-gravatar?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-gravatar) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-gravatar?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-gravatar) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20404%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
-Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, named configuration groups, an existence check and a template function for Laravel for Rust.
+Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, named configuration groups, an existence check, and template helpers for Laravel for Rust.
 
 It builds the URL of a user's Gravatar image from their email address, with the size, fallback image, rating and file extension you choose, and it can ask Gravatar whether an address has an avatar. It writes the same URLs as the PHP package and fixes the weak points listed under [Differences from PHP](#differences-from-php).
 
@@ -73,6 +73,16 @@ fn main() -> Result<(), laravel_rust_gravatar::Error> {
     Ok(())
 }
 ```
+
+## Templates
+
+MiniJinja is on by default. Use `{{ gravatar(user.email) }}` for the URL. For Blade, enable the optional `oxblade` feature and register `oxblade_laravel::BladeServiceProvider` alongside `GravatarServiceProvider`. Then use:
+
+```blade
+<x-gravatar :email="email" size="64" alt="Profile photo" class="avatar" />
+```
+
+Blade also has a plain-URL `gravatar(email, group)` helper. See [Templates](docs/templates.md) for setup, props and standalone registration.
 
 ## PHP parity
 
@@ -179,7 +189,7 @@ The [guide](docs/index.md) covers the rest.
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-104 tests · 404 PHP fixtures (counted by `kit readme`)
+112 tests · 404 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

@@ -18,11 +18,16 @@ authors.workspace = true
 default = ["minijinja"]
 ## Registers the `gravatar` template function in the framework's MiniJinja engine.
 minijinja = ["laravel-rust/minijinja"]
+## Registers the `gravatar` function and `<x-gravatar>` component in Oxblade.
+oxblade = ["dep:oxblade", "dep:oxblade-laravel", "dep:serde"]
 
 [dependencies]
 laravel-rust = { workspace = true }
 laravel-rust-gravatar-core = { path = "../core", version = "0.1.0" }
 thiserror = { workspace = true }
+oxblade = { version = ">=0.3.4, <0.4", optional = true }
+oxblade-laravel = { version = ">=0.3.4, <0.4", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
 
 [dev-dependencies]
 laravel-rust = { workspace = true, features = ["minijinja"] }

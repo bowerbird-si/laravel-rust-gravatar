@@ -6,6 +6,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Added
+
+- Optional `oxblade` feature with a `gravatar` URL helper and an escaped `<x-gravatar>` image
+  component. `GravatarServiceProvider` registers both with Oxblade using the app's configuration.
+  The default features are unchanged.
+
 ## [0.1.0] - 2026-12-05
 
 First release, as an alpha: the API may still change before 1.0. A Rust port of

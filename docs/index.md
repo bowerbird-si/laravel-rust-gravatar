@@ -1,6 +1,6 @@
 # laravel-rust-gravatar
 
-Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, named groups, an `exists()` check and a template function.
+Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, named groups, an `exists()` check, and helpers for MiniJinja and Blade.
 
 It writes the same URLs as the PHP package and is tested against fixtures that PHP itself generates. Where PHP has a weak point, the port fixes it; [Differences from PHP](differences.md) lists each one.
 
@@ -16,7 +16,7 @@ It writes the same URLs as the PHP package and is tested against fixtures that P
 | --- | --- |
 | Build URLs with a size, a fallback image, a rating or a named group | [Building URLs](urls.md) |
 | Ask Gravatar whether an address has an avatar | [Checking for an avatar](exists.md) |
-| Show avatars in MiniJinja templates | [Templates](templates.md) |
+| Show avatars in MiniJinja or Blade | [Templates](templates.md) |
 | Set environment variables and named groups | [Configuration](configuration.md) |
 
 ## Recipes and help
@@ -24,6 +24,7 @@ It writes the same URLs as the PHP package and is tested against fixtures that P
 | If you want to… | Read |
 | --- | --- |
 | Copy a worked, tested example: a core-only builder, groups, stored hashes, `exists()` states | [Cookbook](cookbook.md) |
+| See how Gravatar handles HTML attributes and email hashes | [Safe rendering](security.md) |
 | Fix an error message, a startup failure or a surprising URL | [Troubleshooting](troubleshooting.md) |
 
 ## Reference and migration

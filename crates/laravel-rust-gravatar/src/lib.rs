@@ -81,12 +81,21 @@
 //! <img src="{{ gravatar(user.email, size=64) }}" alt="">
 //! ```
 //!
+//! With the optional `oxblade` feature and `oxblade_laravel::BladeServiceProvider` registered,
+//! the provider also installs a Blade URL helper and the `<x-gravatar>` image component:
+//!
+//! ```blade
+//! <x-gravatar :email="email" size="64" alt="Profile photo" />
+//! ```
+//!
 //! `laravel-rust-gravatar-core` holds everything that doesn't need the framework and is re-exported
 //! here as [`core`]. Turn off the default features to use the service without MiniJinja.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+#[cfg(feature = "oxblade")]
+pub mod blade;
 mod config;
 mod provider;
 mod service;
