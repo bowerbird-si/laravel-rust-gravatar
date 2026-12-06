@@ -179,7 +179,7 @@ The [guide](docs/index.md) covers the rest.
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-96 tests · 404 PHP fixtures (counted by `kit readme`)
+104 tests · 404 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

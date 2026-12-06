@@ -1,0 +1,62 @@
+tagline = "Gravatar image URLs, named groups, an existence check and a template function for Laravel for Rust"
+lead = "A Rust port of `creativeorange/gravatar`, tested against 404 fixtures that the PHP package itself generates. It builds the URL of a user's Gravatar image from their email address, with the size, fallback image, rating and file extension you choose, and `exists()` asks Gravatar whether an address has an avatar."
+install = "cargo add laravel-rust-gravatar@0.1"
+
+[[feature]]
+title = "The same URLs as PHP"
+text = "With PHP's shipped settings the URL is `https://www.gravatar.com/avatar/<hash>.jpg?s=80&d=mp&r=g`, and the parameters keep PHP's order. The fixtures come from the PHP package, and every difference is listed in `parity.toml`."
+
+[[feature]]
+title = "A fallback that never leaks"
+text = "PHP stores the fallback on its singleton, so one call changes the next. Here `gravatar.fallback(Fallback::Retro)` applies only to the URL built from the `PendingUrl` it returns."
+
+[[feature]]
+title = "Typed settings"
+text = "`Size`, `Rating`, `Extension` and `Fallback` reject values Gravatar doesn't serve. A bad environment variable stops the application at startup with a message that names the variable."
+
+[[feature]]
+title = "An existence check that reports failure"
+text = "`exists()` sends one `HEAD` request, follows no redirect and retries nothing. A failed request is an `ExistsError`, never `false`, so a missing avatar and an unreachable Gravatar stay different."
+
+[[feature]]
+title = "Named groups"
+text = "Add groups such as `thumbnail` in code and select one with `url_in`, with `group()` on a `PendingUrl` or by name in a template."
+
+[[feature]]
+title = "A MiniJinja function"
+text = "With the default `minijinja` feature, `gravatar(user.email, size=64)` builds the URL inside a template. It sends no request, and the engine escapes the `&` in the output."
+
+[[example]]
+title = "Build a URL in a handler"
+text = "Register `GravatarServiceProvider`, inject the `Gravatar` service and change a setting for one URL with `with()`."
+lang = "rust"
+code = '''
+use laravel::container::Inject;
+use laravel_rust_gravatar::{Gravatar, Size};
+
+async fn avatar(gravatar: Inject<Gravatar>, email: &str) -> laravel::Result<String> {
+    // PHP: Gravatar::get($email, ['size' => 200])
+    let size = Size::new(200)?;
+    Ok(gravatar.with().size(size).url(email)?.into_string())
+}
+'''
+
+[[example]]
+title = "Add a named group"
+text = "Groups are set in code, in the `with_config` callback. The configuration is fixed once the application has started."
+lang = "rust"
+code = '''
+use laravel::Application;
+use laravel_rust_gravatar::{GravatarConfig, GravatarServiceProvider, Overrides, Size};
+
+let _builder = Application::configure()
+    .with_providers(|providers| {
+        providers.add(GravatarServiceProvider);
+    })
+    .with_config(|config, _| {
+        let gravatar = config.section_mut::<GravatarConfig>();
+        gravatar
+            .group("thumbnail", Overrides::new().size(Size::new(48).expect("48 is a valid size")))
+            .expect("`thumbnail` is a valid group name");
+    });
+'''
