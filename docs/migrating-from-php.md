@@ -48,7 +48,13 @@ Every setting is typed: `Size`, `Rating`, `Fallback` and `Extension` are checked
 
 ## Templates
 
-A Blade call such as `{{ Gravatar::get($email, ['size' => 64]) }}` becomes `{{ gravatar(user.email, size=64) }}` in MiniJinja. See [Templates](templates.md).
+| PHP Blade | MiniJinja (`minijinja` default) | Oxblade (`features = ["oxblade"]`) |
+| --- | --- | --- |
+| `{{ Gravatar::get($email) }}` | `{{ gravatar(user.email) }}` | `{{ gravatar(email) }}` |
+| `{{ Gravatar::get($email, 'thumbnail') }}` | `{{ gravatar(user.email, 'thumbnail') }}` | `{{ gravatar(email, 'thumbnail') }}` |
+| `<img src="{{ Gravatar::get($email, ['size' => 64]) }}" alt="Avatar">` | `<img src="{{ gravatar(user.email, size=64) }}" alt="Avatar">` | `<x-gravatar :email="email" size="64" alt="Avatar" />` |
+
+In Oxblade, the `gravatar(email, group?)` helper accepts only positional arguments and returns plain text; use `<x-gravatar>` props (`group`, `size`, `default`, `rating`, `alt`) for per-image overrides (note that the fallback prop is named `default` on `<x-gravatar>`, matching Gravatar's `d=` parameter, and `fallback` in MiniJinja). See [Templates](templates.md).
 
 ## What reads the same but isn't
 

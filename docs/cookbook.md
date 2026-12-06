@@ -149,6 +149,30 @@ let probe = gravatar.exists_url(email)?;
 
 The test asserts all three URLs, sends a faked `exists()` and checks that the request is the probe URL above, then builds `url(email)` again and finds the default. It also checks `force_default(true)` on a service: the probe leaves `forcedefault` out. If a later change stores state between calls, this recipe's test fails.
 
+## 6. Render avatars in Oxblade views {#blade-avatars}
+
+With the optional `oxblade` feature enabled, register `blade::register(builder, gravatar)` for standalone Oxblade (or add `GravatarServiceProvider` alongside `BladeServiceProvider` in Laravel) to expose `<x-gravatar>` and `gravatar()` with your named groups:
+
+```rust
+use laravel_rust_gravatar::{Groups, Overrides, Size, blade, core};
+use oxblade::{engine::Environment, loader::MemoryLoader, value::{Value, ValueMap}};
+
+let mut groups = Groups::new();
+groups.insert("thumbnail", Overrides::new().size(Size::new(48)?))?;
+
+let env = blade::register(
+    Environment::builder(MemoryLoader::new()),
+    core::Gravatar::default().groups(groups),
+).build();
+
+let html = env.render_str(
+    r#"<x-gravatar :email="email" group="thumbnail" default="retro" rating="pg" alt="Profile photo" class="avatar" loading="lazy" />"#,
+    ValueMap::from([("email".into(), Value::string(email))]),
+)?;
+```
+
+This produces an escaped `<img>` tag using the `thumbnail` group's 48px size with per-tag overrides for `default` and `rating`, and forwards scalar attributes like `class` and `loading` (`crates/laravel-rust-gravatar/tests/blade.rs` tests this flow end to end, including attribute filtering and Laravel provider registration).
+
 ## See also
 
-[Building URLs](urls.md) covers every setting, [Checking for an avatar](exists.md) the probe and its privacy, and [Troubleshooting](troubleshooting.md) every error message.
+[Building URLs](urls.md) covers every setting, [Templates](templates.md) both MiniJinja and Oxblade helpers, [Checking for an avatar](exists.md) the probe and its privacy, and [Troubleshooting](troubleshooting.md) every error message.

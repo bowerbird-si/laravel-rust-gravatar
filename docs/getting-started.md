@@ -5,7 +5,7 @@ This page adds the package to an application, registers its service provider and
 ## Install
 
 ```sh
-cargo add laravel-rust-gravatar@0.1
+cargo add laravel-rust-gravatar
 ```
 
 This adds `laravel-rust-gravatar = "0.1"` to `Cargo.toml`.
@@ -23,7 +23,7 @@ let _builder = Application::configure().with_providers(|providers| {
 });
 ```
 
-The provider reads the `gravatar` configuration from the environment, with PHP's shipped settings as defaults. It registers the `Gravatar` service and, with the crate's default `minijinja` feature, the `gravatar` template function.
+The provider reads the `gravatar` configuration from the environment, with PHP's shipped settings as defaults. It registers the `Gravatar` service, the `gravatar` MiniJinja function (with the default `minijinja` feature), and—when the optional `oxblade` feature is enabled alongside `BladeServiceProvider`—the Blade `gravatar()` helper and `<x-gravatar>` component. See [Templates](templates.md#blade-oxblade).
 
 ## Build a URL
 

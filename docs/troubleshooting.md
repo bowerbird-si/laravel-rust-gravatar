@@ -76,9 +76,18 @@ Inside a template, `none` leaves a setting out and omitting a keyword keeps the 
 {{ gravatar(user.email, size=none) }}
 ```
 
+## `<x-gravatar>` rejects an attribute or prop in Blade
+
+With the optional `oxblade` feature enabled, `<x-gravatar>` checks props and forwarded attributes at render time:
+
+- Use `default="..."` (not `fallback="..."`) for a fallback keyword or HTTP(S) URL; `size` accepts `1` to `2048` and `rating` accepts `g`, `pg`, `r`, or `x`.
+- Attribute names starting with `on` (case-insensitive) are rejected to block inline JavaScript event handlers, and `src` and `srcset` are reserved so forwarded attributes cannot replace the generated Gravatar URL.
+- Forwarded attributes must be scalars (strings, numbers, or booleans); arrays and objects fail with a render error.
+- `{!! gravatar(email) !!}` is rejected because `gravatar()` returns a plain string rather than trusted HTML; use escaped `{{ gravatar(email) }}` inside `src="..."` or render `<x-gravatar>` directly.
+
 ## `&amp;` in the rendered URL
 
-MiniJinja escapes the `&` between the parameters, because the function returns a plain string and the template is HTML. That is correct inside `src="..."`, and the browser reads it as `&`. Don't pass the result through `|safe` or unescape it. Use `gravatar.url(email)` in Rust when you need the plain string, for a JSON response for example.
+MiniJinja and escaped Blade echoes (`{{ gravatar(...) }}`) escape the `&` between parameters because the helper returns a plain string and the template is HTML. That is correct inside `src="..."`, and the browser reads it as `&`. Don't pass the result through `|safe`, `{!! ... !!}`, or unescape it. Use `gravatar.url(email)` in Rust when you need the plain string, for a JSON response for example.
 
 ## The hash shows up in a log or trace
 

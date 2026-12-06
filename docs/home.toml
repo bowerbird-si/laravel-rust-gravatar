@@ -1,6 +1,6 @@
-tagline = "Gravatar image URLs, named groups, an existence check and a template function for Laravel for Rust"
+tagline = "Gravatar image URLs, named groups, an existence check, and MiniJinja and Blade helpers for Laravel for Rust"
 lead = "A Rust port of `creativeorange/gravatar`, tested against 404 fixtures that the PHP package itself generates. It builds the URL of a user's Gravatar image from their email address, with the size, fallback image, rating and file extension you choose, and `exists()` asks Gravatar whether an address has an avatar."
-install = "cargo add laravel-rust-gravatar@0.1"
+install = "cargo add laravel-rust-gravatar"
 
 [[feature]]
 title = "The same URLs as PHP"
@@ -23,8 +23,8 @@ title = "Named groups"
 text = "Add groups such as `thumbnail` in code and select one with `url_in`, with `group()` on a `PendingUrl` or by name in a template."
 
 [[feature]]
-title = "A MiniJinja function"
-text = "With the default `minijinja` feature, `gravatar(user.email, size=64)` builds the URL inside a template. It sends no request, and the engine escapes the `&` in the output."
+title = "MiniJinja and Blade (Oxblade) helpers"
+text = "The default `minijinja` feature adds `gravatar(user.email, size=64)`. The optional `oxblade` feature adds `gravatar(email, group)` and an escaped `<x-gravatar>` image component."
 
 [[example]]
 title = "Build a URL in a handler"
@@ -59,4 +59,13 @@ let _builder = Application::configure()
             .group("thumbnail", Overrides::new().size(Size::new(48).expect("48 is a valid size")))
             .expect("`thumbnail` is a valid group name");
     });
+'''
+
+[[example]]
+title = "Render an avatar in an Oxblade view"
+text = "Enable the optional `oxblade` feature for the escaped `<x-gravatar>` component and `gravatar()` URL helper."
+lang = "blade"
+code = '''
+<x-gravatar :email="email" size="64" alt="Profile photo" class="avatar" loading="lazy" />
+<img src="{{ gravatar(email, 'thumbnail') }}" alt="">
 '''
