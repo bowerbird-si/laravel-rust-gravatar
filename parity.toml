@@ -286,7 +286,7 @@ tests = [
 
 [[ability]]
 id = "gravatar.exists.transport"
-upstream = "Gravatar::exists() uses @get_headers(): a GET with no timeout that follows redirects; a failed request is false"
+upstream = "Gravatar::exists() uses @get_headers(): a GET that sets no timeout of its own and waits up to default_socket_timeout (60 s by default) for each read, and follows redirects; a failed request is false"
 status = "diverged"
 core = true
 reason = "A failed request and a redirect answered false, the same as an address without an avatar. exists() sends HEAD with a timeout, follows no redirect and returns an error for both here."
