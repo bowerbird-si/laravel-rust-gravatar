@@ -182,6 +182,12 @@ The [guide](docs/index.md) covers the rest.
 104 tests · 404 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
+<!-- kit:related -->
+## Related packages
+
+- [`laravel-go-gravatar`](https://github.com/bowerbird-si/laravel-go-gravatar): the Go version of this package.
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
