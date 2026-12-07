@@ -292,8 +292,8 @@ core = true
 reason = "A failed request and a redirect answered false, the same as an address without an avatar. exists() sends HEAD with a timeout, follows no redirect and returns an error for both here."
 tests = [
   "crates/laravel-rust-gravatar/tests/exists.rs::exists_reports_a_failed_request_and_names_no_hash",
-  "crates/laravel-rust-gravatar/src/service.rs::service::tests::probe_reads_the_status_and_follows_no_redirect",
-  "crates/laravel-rust-gravatar/src/service.rs::service::tests::probe_times_out",
+  "crates/laravel-rust-gravatar/src/service.rs::probe_reads_the_status_and_follows_no_redirect",
+  "crates/laravel-rust-gravatar/src/service.rs::probe_times_out",
   "crates/core/tests/conformance.rs::exists_errors_instead_of_following_redirects_or_guessing",
   "conformance/cases/exists.json#exists-network-failure-false",
   "conformance/cases/exists.json#exists-302-then-200",
