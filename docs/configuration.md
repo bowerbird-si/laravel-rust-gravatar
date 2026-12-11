@@ -70,5 +70,5 @@ Turn off the crate's default features to use the service and the helpers without
 
 ```toml
 [dependencies]
-laravel-rust-gravatar = { version = "0.1", default-features = false }
+laravel-rust-gravatar = { version = "0.2", default-features = false }
 ```

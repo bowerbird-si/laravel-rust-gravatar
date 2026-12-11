@@ -8,7 +8,7 @@ This page adds the package to an application, registers its service provider and
 cargo add laravel-rust-gravatar
 ```
 
-This adds `laravel-rust-gravatar = "0.1"` to `Cargo.toml`.
+This adds `laravel-rust-gravatar = "0.2"` to `Cargo.toml`.
 
 ## Register the provider
 

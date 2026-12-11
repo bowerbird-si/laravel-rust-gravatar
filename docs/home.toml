@@ -1,6 +1,6 @@
 tagline = "Gravatar image URLs, named groups, an existence check, and MiniJinja and Blade helpers for Laravel for Rust"
 lead = "A Rust port of `creativeorange/gravatar`, tested against 404 fixtures that the PHP package itself generates. It builds the URL of a user's Gravatar image from their email address, with the size, fallback image, rating and file extension you choose, and `exists()` asks Gravatar whether an address has an avatar."
-install = "cargo add laravel-rust-gravatar"
+install = "cargo add laravel-rust-gravatar@0.2"
 
 [[feature]]
 title = "The same URLs as PHP"
@@ -24,7 +24,7 @@ text = "Add groups such as `thumbnail` in code and select one with `url_in`, wit
 
 [[feature]]
 title = "MiniJinja and Blade (Oxblade) helpers"
-text = "The default `minijinja` feature adds `gravatar(user.email, size=64)`. The optional `oxblade` feature adds `gravatar(email, group)` and an escaped `<x-gravatar>` image component."
+text = "The adapter requires `laravel-rust` 0.3. Blade support requires `oxblade` and `oxblade-laravel` 0.6. The default `minijinja` feature adds `gravatar(user.email, size=64)`. The optional `oxblade` feature adds `gravatar(email, group)` and an escaped `<x-gravatar>` image component."
 
 [[example]]
 title = "Build a URL in a handler"
