@@ -110,8 +110,8 @@ PHP is the oracle: the tests compare the port with fixtures that the PHP package
 
 - `gravatar.fallback.invalid`: a fallback PHP doesn't recognise was silently ignored, and the configured image was served. Here it is `Error::InvalidFallback`.
 - `gravatar.fallback.404`: `fallback('404')` works, and so do `initials` and `color`. PHP accepted them in configuration only.
-- `gravatar.fallback.url.scheme`: a fallback URL is `http` or `https`, with a host, a path and no user information. PHP's URL filter also accepted `javascript:`, `file:`, `ftp:` and `mailto:` URLs, embedded credentials and malformed escapes.
-- `gravatar.config.fallback.unvalidated`: the configured fallback is checked like the argument of `fallback()`, against a closed list of keywords: PHP's seven, `404`, `initials` and `color`, the ones Gravatar documents. PHP sent any configured string to Gravatar, `mm`, `MP` and markup included. `mm` becomes `mp` in both places, as PHP's `fallback()` already did.
+- `gravatar.fallback.url.scheme`: a fallback URL must be http or https, with a host and a path and no user information; any other value is an error.
+- `gravatar.config.fallback.unvalidated`: the configured fallback is checked like the argument of `fallback()`, against a closed list of keywords (PHP's seven, `404`, `initials` and `color`, the ones Gravatar documents) or a valid fallback URL. `mm` becomes `mp` in both places.
 
 ### `exists()` answers or reports an error
 

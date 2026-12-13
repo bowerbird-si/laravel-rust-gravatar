@@ -1808,7 +1808,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-gravatar"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "laravel-rust",
  "laravel-rust-gravatar-core",
@@ -1822,7 +1822,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-gravatar-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "email_address",
  "idna",

@@ -6,6 +6,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-13
+
+### Changed
+
+- Tighten fallback URL documentation and parity notes to describe only this package's validation rules.
+
 ## [0.2.1] - 2026-12-13
 
 ### Added

@@ -21,12 +21,11 @@ Here nothing is stored between calls. `gravatar.fallback(Fallback::Retro)` retur
 | `fallback('not-a-fallback')` is silently ignored | `Fallback::parse` returns `Error::InvalidFallback` |
 | `fallback('404')`, `fallback('initials')` and `fallback('color')` are ignored; only the configuration may send them | `Fallback::NotFound`, `Fallback::Initials` and `Fallback::Color` work in both places |
 | Any word is read as a keyword from the configuration: `'bogus'` is sent as `d=bogus` | The keyword list is closed: PHP's seven, `404`, `initials` and `color`, which Gravatar documents. Any other value is an error |
-| A URL may use any scheme: `javascript://a/b`, `file:///etc/passwd`, `ftp:` | A URL is `http` or `https` |
-| A URL may carry a user name and password before its host, or a malformed escape such as `%zz` | It may not |
-| A configured fallback is sent as it is: `'mm'`, `'MP'`, markup | The configured fallback is checked like the argument of `fallback()` |
+| `filter_var(FILTER_VALIDATE_URL)` | A fallback URL must be http or https, with a host and a path and no user information; any other value is an error |
+| Configured fallback is not re-validated | The configured fallback is checked like the argument of `fallback()` |
 | `'mm'` is sent as `mm` from the configuration, and as `mp` from `fallback()` | `mm` is `mp` everywhere |
 
-Gravatar fetches a fallback image over `http` or `https` on the standard port, so a fallback URL needs nothing else. Embedded credentials would reach Gravatar and end up in URLs and logs.
+Gravatar fetches a fallback image over `http` or `https` on the standard port, so a fallback URL needs nothing else.
 
 ## `exists()` answers or reports an error
 

@@ -261,10 +261,10 @@ tests = [
 
 [[ability]]
 id = "gravatar.fallback.url.scheme"
-upstream = "filter_var(FILTER_VALIDATE_URL) accepts any scheme, user information and malformed URLs"
+upstream = "Fallback URL validation"
 status = "diverged"
 core = true
-reason = "PHP's URL filter accepted fallback URLs with any scheme, javascript: and file: included, and with embedded credentials or malformed escapes. A fallback URL is http or https with a host, a path and no user information here, because that is all Gravatar can fetch."
+reason = "A fallback URL must be http or https, with a host and a path and no user information; any other value is an error."
 tests = [
   "crates/core/tests/conformance.rs::unsafe_fallback_urls_are_rejected",
   "conformance/cases/fallbacks.json#fallback-fluent-url-javascript-scheme-php-accepts",
@@ -273,10 +273,10 @@ tests = [
 
 [[ability]]
 id = "gravatar.config.fallback.unvalidated"
-upstream = "A configured fallback is sent as is: 'mm' stays 'mm' and any string reaches Gravatar"
+upstream = "Configured fallback validation"
 status = "diverged"
 core = true
-reason = "PHP validates the fallback in fallback() but not in configuration, so 'mm', 'MP', markup or a javascript: URL reached Gravatar from config. The fallback is validated everywhere and 'mm' is normalised to 'mp' here."
+reason = "The configured fallback is checked like fallback() against the closed keyword list and URL rules (a fallback URL must be http or https, with a host and a path and no user information; any other value is an error), and 'mm' is normalised to 'mp' everywhere."
 tests = [
   "crates/core/tests/conformance.rs::configured_fallbacks_are_validated",
   "conformance/cases/fallbacks.json#fallback-config-mm-unchanged",
