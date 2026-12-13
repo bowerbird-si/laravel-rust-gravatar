@@ -73,12 +73,14 @@ The rule is stricter than PHP for:
 - domain literals such as `[127.0.0.1]` in place of a domain name
 - a NUL byte in the address
 - a local part longer than 64 bytes, which PHP doesn't limit
-- Unicode whitespace such as a no-break space
+- Unicode whitespace in unquoted addresses, including a no-break space or an em space
+- a backslash-escaped tab in a quoted local part
+- non-punycode domain labels with hyphens in positions three and four, such as `ab--cd`
 - a quoted string glued to an unquoted local part, as in `ab."cd"@example.com`
 
 The rule is more permissive than PHP for:
 
-- emoji in the address
+- emoji in the address, including in a quoted local part
 - invisible format characters such as a zero-width space or a byte-order mark
 - a 63-byte domain label that follows another label: [egulias/EmailValidator#417](https://github.com/egulias/EmailValidator/issues/417)
 

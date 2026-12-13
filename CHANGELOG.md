@@ -6,6 +6,13 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-13
+
+### Added
+
+- Shared PHP conformance cases for consecutive domain hyphens, a quoted emoji local part,
+  em spaces and control characters.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed

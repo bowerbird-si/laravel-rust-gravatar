@@ -27,12 +27,12 @@ hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
 # Cases across urls.json, fallbacks.json, sequences.json, emails.json and exists.json.
-count = 404
+count = 417
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-05
+verified = 2026-12-13
 
 # One row per upstream ability, and one per PHP behaviour the ports deliberately don't reproduce.
 # `tests` name a test function and the conformance cases it runs (see conformance/README.md).
@@ -328,7 +328,7 @@ id = "gravatar.email.validate"
 upstream = "checkEmail(): Laravel's required|email rule with egulias/email-validator"
 status = "diverged"
 core = true
-reason = "Emails are checked with the email rule of Laravel for Rust instead of egulias, so this package and the framework agree on what an address is. The rule rejects RFC comments, domain literals, NUL bytes and local parts over 64 bytes that PHP accepts, and accepts emoji and the 63-byte domain labels that PHP rejects through egulias/EmailValidator#417."
+reason = "Emails are checked with the email rule of Laravel for Rust instead of egulias, so this package and the framework agree on what an address is. The rule rejects RFC comments, domain literals, NUL bytes, escaped tabs in quoted local parts, unquoted em spaces and local parts over 64 bytes that PHP accepts. It also rejects non-punycode domain labels with hyphens in positions three and four, and accepts emoji (including in a quoted local part) and the 63-byte domain labels that PHP rejects through egulias/EmailValidator#417."
 tests = [
   "crates/core/tests/conformance.rs::emails_follow_the_framework_rule",
   "crates/core/tests/conformance.rs::emails_match_php_except_the_listed_differences",
@@ -339,6 +339,12 @@ tests = [
   "conformance/cases/emails.json#email-invalid-quoted-after-atom",
   "conformance/cases/emails.json#email-php-accepts-quoted-after-dot",
   "conformance/cases/emails.json#email-valid-plus-tag",
+  "conformance/cases/emails.json#email-double-hyphen-third-and-fourth",
+  "conformance/cases/emails.json#email-quoted-emoji-local",
+  "conformance/cases/emails.json#email-em-space-in-local",
+  "conformance/cases/emails.json#email-php-accepts-nul-in-local",
+  "conformance/cases/emails.json#email-quoted-escaped-tab-local",
+  "conformance/cases/emails.json#email-unquoted-esc-local",
 ]
 
 [[ability]]

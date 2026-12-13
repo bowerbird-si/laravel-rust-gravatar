@@ -483,6 +483,12 @@
       "email": "😀@example.com"
     },
     {
+      "id": "email-quoted-emoji-local",
+      "description": "A quoted local part containing an emoji code point.",
+      "op": "get",
+      "email": "\"😀\"@example.com"
+    },
+    {
       "id": "email-php-rejects-emoji-domain",
       "description": "Emoji IDN domain is rejected by Egulias.",
       "op": "get",
@@ -499,6 +505,30 @@
       "description": "A trailing no-break space (U+00A0): accepted by Egulias, rejected by Laravel for Rust.",
       "op": "get",
       "email": "a@b.c "
+    },
+    {
+      "id": "email-em-space-leading",
+      "description": "An em space (U+2003) before the address.",
+      "op": "get",
+      "email": "\u2003user@example.com"
+    },
+    {
+      "id": "email-em-space-trailing",
+      "description": "An em space (U+2003) after the address.",
+      "op": "get",
+      "email": "user@example.com\u2003"
+    },
+    {
+      "id": "email-em-space-in-local",
+      "description": "An em space (U+2003) between characters of the unquoted local part.",
+      "op": "get",
+      "email": "us\u2003er@example.com"
+    },
+    {
+      "id": "email-em-space-in-domain",
+      "description": "An em space (U+2003) within a domain label.",
+      "op": "get",
+      "email": "user@exam\u2003ple.com"
     },
     {
       "id": "email-php-accepts-ideographic-space-local",
@@ -697,6 +727,48 @@
       "description": "Embedded CRLF in the local part is rejected.",
       "op": "get",
       "email": "a\r\n@example.com"
+    },
+    {
+      "id": "email-unquoted-tab-local",
+      "description": "A horizontal tab within an unquoted local part.",
+      "op": "get",
+      "email": "a\tb@example.com"
+    },
+    {
+      "id": "email-unquoted-cr-local",
+      "description": "A carriage return within an unquoted local part.",
+      "op": "get",
+      "email": "a\rb@example.com"
+    },
+    {
+      "id": "email-unquoted-lf-local",
+      "description": "A line feed within an unquoted local part.",
+      "op": "get",
+      "email": "a\nb@example.com"
+    },
+    {
+      "id": "email-unquoted-esc-local",
+      "description": "An ESC control character within an unquoted local part.",
+      "op": "get",
+      "email": "a\u001bb@example.com"
+    },
+    {
+      "id": "email-unquoted-del-local",
+      "description": "A DEL control character within an unquoted local part.",
+      "op": "get",
+      "email": "a\u007fb@example.com"
+    },
+    {
+      "id": "email-unquoted-nel-local",
+      "description": "A next-line control character (U+0085) within an unquoted local part.",
+      "op": "get",
+      "email": "a\u0085b@example.com"
+    },
+    {
+      "id": "email-quoted-escaped-tab-local",
+      "description": "A backslash followed by a horizontal tab in a quoted local part.",
+      "op": "get",
+      "email": "\"a\\\tb\"@example.com"
     },
     {
       "id": "email-invalid-vt-local",
@@ -1123,6 +1195,12 @@
       "description": "Label with a double hyphen in the middle is accepted.",
       "op": "get",
       "email": "a@b--c.com"
+    },
+    {
+      "id": "email-double-hyphen-third-and-fourth",
+      "description": "Domain label with hyphens in positions three and four.",
+      "op": "get",
+      "email": "user@ab--cd.example"
     },
     {
       "id": "email-invalid-percent-domain",
