@@ -12,7 +12,7 @@ It builds the URL of a user's Gravatar image from their email address, with the 
 
 ```toml
 [dependencies]
-laravel-rust-gravatar = "0.2"
+laravel-rust-gravatar = "0.3"
 ```
 
 Register the provider in `src/app.rs`:
@@ -181,13 +181,13 @@ The [guide](docs/index.md) covers the rest.
 
 ## Compatibility
 
-The Laravel adapter requires `laravel-rust` 0.3. The optional Blade integration uses `oxblade` and `oxblade-laravel` 0.6.
+The Laravel adapter requires `laravel-rust` 0.4. The optional Blade integration uses `oxblade` and `oxblade-laravel` 0.6.
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
 | `laravel-rust-gravatar-core` | none | — | — | 1.99 |
-| `laravel-rust-gravatar` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `laravel-rust-gravatar` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

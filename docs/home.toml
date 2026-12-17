@@ -24,7 +24,7 @@ text = "Add groups such as `thumbnail` in code and select one with `url_in`, wit
 
 [[feature]]
 title = "MiniJinja and Blade (Oxblade) helpers"
-text = "The adapter requires `laravel-rust` 0.3. Blade support requires `oxblade` and `oxblade-laravel` 0.6. The default `minijinja` feature adds `gravatar(user.email, size=64)`. The optional `oxblade` feature adds `gravatar(email, group)` and an escaped `<x-gravatar>` image component."
+text = "The adapter requires `laravel-rust` 0.4. Blade support requires `oxblade` and `oxblade-laravel` 0.6. The default `minijinja` feature adds `gravatar(user.email, size=64)`. The optional `oxblade` feature adds `gravatar(email, group)` and an escaped `<x-gravatar>` image component."
 
 [[example]]
 title = "Build a URL in a handler"
