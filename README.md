@@ -1,7 +1,7 @@
 # laravel-rust-gravatar
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-gravatar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-gravatar/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-gravatar?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-gravatar) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-gravatar?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-gravatar) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20417%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-gravatar/blob/main/crates/laravel-rust-gravatar/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-gravatar/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-gravatar/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-gravatar?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-gravatar) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-gravatar?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-gravatar) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20417%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-gravatar/blob/main/crates/laravel-rust-gravatar/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`creativeorange/gravatar`](https://github.com/brainpink/gravatar): Gravatar image URLs, named configuration groups, an existence check, and template helpers for Laravel for Rust.
@@ -12,7 +12,7 @@ It builds the URL of a user's Gravatar image from their email address, with the 
 
 ```toml
 [dependencies]
-laravel-rust-gravatar = "0.3"
+laravel-rust-gravatar = "0.4"
 ```
 
 Register the provider in `src/app.rs`:
@@ -181,13 +181,13 @@ The [guide](docs/index.md) covers the rest.
 
 ## Compatibility
 
-The Laravel adapter requires `laravel-rust` 0.4. The optional Blade integration uses `oxblade` and `oxblade-laravel` 0.6.
+The Laravel adapter requires `laravel-rust` 0.5. The optional Blade integration uses `oxblade` and `oxblade-laravel` 0.8.
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
 | `laravel-rust-gravatar-core` | none | — | — | 1.99 |
-| `laravel-rust-gravatar` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-gravatar` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
