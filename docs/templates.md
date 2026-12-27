@@ -54,8 +54,8 @@ Enable the adapter's `oxblade` feature and add `oxblade-laravel` if your applica
 
 ```toml
 [dependencies]
-laravel-rust-gravatar = { version = "0.4", features = ["oxblade"] }
-oxblade-laravel = "0.8"
+laravel-rust-gravatar = { version = "0.5", features = ["oxblade"] }
+oxblade-laravel = "0.9"
 ```
 
 Add both providers to your application. Gravatar registers its Blade extensions automatically and reads the final `GravatarConfig`, including groups set in `with_config`.
